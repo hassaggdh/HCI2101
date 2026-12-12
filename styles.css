@@ -896,3 +896,7 @@ main{min-height:0;overflow:hidden}
 .img-tools{flex-wrap:nowrap}
 .img-overlay .img-tools{max-width:92vw}
 .audio-note{display:flow-root}
+
+#editor ul,#editor ol{padding-inline:1.7em;margin:.6em 0}
+#editor li{text-align:start;margin:.25em 0}
+#editor li::marker{color:var(--gold,#d8b36b)}

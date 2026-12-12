@@ -456,7 +456,15 @@ function formatDate(time) {
     timeStyle: "short",
   }).format(new Date(time));
 }
+function applyAutoDir() {
+  editor
+    .querySelectorAll("p,li,h1,h2,blockquote")
+    .forEach((el) => {
+      if (el.getAttribute("dir") !== "auto") el.setAttribute("dir", "auto");
+    });
+}
 function updateStats() {
+  applyAutoDir();
   const text = editor.innerText.trim();
 
 }
