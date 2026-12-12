@@ -93,14 +93,31 @@ function insertAudioIntoEditor(dataUrl) {
   const html =
     '<div class=\"audio-note\" contenteditable=\"false\"><b>تسجيل صوتي - ' +
     stamp +
-    '</b><audio controls src=\"' +
+    '</b><div class=\"audio-desc\" contenteditable=\"true\" data-ph=\"اكتب وصفاً للتسجيل…\"></div><audio controls src=\"' +
     dataUrl +
     '\"></audio></div><p><br></p>';
   editor.focus();
   document.execCommand("insertHTML", false, html);
   updateStats();
   scheduleSave();
+  const descs = editor.querySelectorAll(".audio-desc");
+  if (descs.length) descs[descs.length - 1].focus();
 }
+function ensureAudioDesc() {
+  editor.querySelectorAll(".audio-note").forEach((note) => {
+    const audio = note.querySelector("audio");
+    if (!audio || note.querySelector(".audio-desc")) return;
+    const d = document.createElement("div");
+    d.className = "audio-desc";
+    d.contentEditable = "true";
+    d.dataset.ph = "اكتب وصفاً للتسجيل…";
+    audio.before(d);
+  });
+}
+editor.addEventListener("keydown", (event) => {
+  if (event.key === "Enter" && event.target.classList && event.target.classList.contains("audio-desc"))
+    event.preventDefault();
+});
 async function startRecording() {
   if (
     !navigator.mediaDevices ||
@@ -219,13 +236,13 @@ function subjectButton(subject) {
   item.tabIndex = 0;
   item.setAttribute("role", "button");
   item.innerHTML =
-    '<div><div class="subject-top"><b>' +
+    '<i class="badge" style="background:' +
+    subject.color +
+    '"></i><div><div class="subject-top"><b>' +
     escapeText(subject.title) +
     '</b><button type="button" class="subject-del" title="حذف المادة" aria-label="حذف المادة">×</button></div><span>' +
     formatDate(subject.updated) +
-    '</span></div><i class="badge" style="background:' +
-    subject.color +
-    '"></i>';
+    "</span></div>";
   item.querySelector(".subject-del").addEventListener("click", (event) => {
     event.stopPropagation();
     deleteSubject(subject.id);
@@ -397,6 +414,7 @@ function renderEditor() {
   visualTitle.textContent = subject.title;
   visualTitle.style.color = subject.color;
   editor.innerHTML = subject.body || "";
+  ensureAudioDesc();
   if (typeof selectFigure === "function") selectFigure(null);
   updateStats();
 }
@@ -514,6 +532,10 @@ function insertImageFile(file) {
     insertHtmlInsideEditor(
       imageHtml(reader.result, file.name || "صورة من الحافظة"),
     );
+    const added = Array.from(editor.querySelectorAll("figure.image-note")).find(
+      (f) => f.querySelector("img").getAttribute("src") === reader.result,
+    );
+    if (added) selectFigure(added);
   });
   reader.readAsDataURL(file);
 }
@@ -659,12 +681,17 @@ overlay.className = "img-overlay";
 overlay.hidden = true;
 overlay.innerHTML =
   '<div class="img-tools">' +
-  '<button type="button" data-a="right" title="يمين">⇥</button>' +
+  '<button type="button" data-a="right" title="إلى اليمين">⇥</button>' +
   '<button type="button" data-a="center" title="وسط">↔</button>' +
-  '<button type="button" data-a="left" title="يسار">⇤</button>' +
+  '<button type="button" data-a="left" title="إلى اليسار">⇤</button>' +
+  '<button type="button" data-a="float-right" title="يمين والنص بجانبها">◨</button>' +
+  '<button type="button" data-a="float-left" title="يسار والنص بجانبها">◧</button>' +
   '<span class="sep"></span>' +
-  '<button type="button" data-w="25" title="25%">¼</button>' +
-  '<button type="button" data-w="50" title="50%">½</button>' +
+  '<button type="button" data-up="-1" title="نقل للأعلى">↑</button>' +
+  '<button type="button" data-up="1" title="نقل للأسفل">↓</button>' +
+  '<span class="sep"></span>' +
+  '<button type="button" data-z="0.8" title="تصغير">−</button>' +
+  '<button type="button" data-z="1.25" title="تكبير">+</button>' +
   '<button type="button" data-w="100" title="عرض كامل">▭</button>' +
   '<span class="sep"></span>' +
   '<button type="button" data-del="1" title="حذف الصورة" class="del">×</button></div>' +
@@ -689,6 +716,13 @@ function placeOverlay() {
   overlay.style.top = r.top - p.top + "px";
   overlay.style.width = r.width + "px";
   overlay.style.height = r.height + "px";
+  const tools = overlay.querySelector(".img-tools");
+  tools.style.left = "50%";
+  const tr = tools.getBoundingClientRect();
+  let dx = 0;
+  if (tr.right > p.right - 4) dx = p.right - 4 - tr.right;
+  if (tr.left + dx < p.left + 4) dx = p.left + 4 - tr.left;
+  if (dx) tools.style.left = "calc(50% + " + dx + "px)";
 }
 function selectFigure(fig) {
   if (selFig) selFig.classList.remove("selected");
@@ -698,9 +732,25 @@ function selectFigure(fig) {
   placeOverlay();
 }
 function setAlign(fig, a) {
-  fig.style.marginLeft = a === "left" ? "0" : "auto";
-  fig.style.marginRight = a === "right" ? "0" : "auto";
+  const isFloat = a.startsWith("float-");
+  const side = isFloat ? a.slice(6) : a;
+  fig.style.float = isFloat ? side : "";
+  if (isFloat) {
+    fig.style.marginLeft = side === "right" ? "18px" : "0";
+    fig.style.marginRight = side === "left" ? "18px" : "0";
+    if (fig.getBoundingClientRect().width > editor.clientWidth * 0.6)
+      fig.style.width = "40%";
+  } else {
+    fig.style.marginLeft = side === "left" ? "0" : "auto";
+    fig.style.marginRight = side === "right" ? "0" : "auto";
+  }
   fig.dataset.align = a;
+}
+function moveFigure(fig, dir) {
+  const sib = dir < 0 ? fig.previousElementSibling : fig.nextElementSibling;
+  if (!sib) return;
+  if (dir < 0) editor.insertBefore(fig, sib);
+  else sib.after(fig);
 }
 function figChanged() {
   placeOverlay();
@@ -730,7 +780,11 @@ overlay.querySelector(".img-tools").addEventListener("click", (event) => {
   const btn = event.target.closest("button");
   if (!btn || !selFig) return;
   if (btn.dataset.a) setAlign(selFig, btn.dataset.a);
-  else if (btn.dataset.w) {
+  else if (btn.dataset.up) moveFigure(selFig, Number(btn.dataset.up));
+  else if (btn.dataset.z) {
+    const w = selFig.getBoundingClientRect().width * Number(btn.dataset.z);
+    selFig.style.width = Math.max(60, Math.min(editor.clientWidth, w)) + "px";
+  } else if (btn.dataset.w) {
     selFig.style.width = btn.dataset.w + "%";
   } else if (btn.dataset.del) {
     selFig.remove();
@@ -783,7 +837,9 @@ editor.addEventListener("pointerdown", (event) => {
   const startY = event.clientY;
   let dragging = false;
   let target = null;
+  let lastX = startX;
   const move = (e) => {
+    lastX = e.clientX;
     if (!dragging && Math.hypot(e.clientX - startX, e.clientY - startY) > 6) {
       dragging = true;
       fig.classList.add("moving");
@@ -804,6 +860,10 @@ editor.addEventListener("pointerdown", (event) => {
       if (!target.ref) editor.appendChild(fig);
       else if (target.before) editor.insertBefore(fig, target.ref);
       else target.ref.after(fig);
+      const er = editor.getBoundingClientRect();
+      const fx = (lastX - er.left) / er.width;
+      if (fig.getBoundingClientRect().width < er.width * 0.9)
+        setAlign(fig, fx < 0.33 ? "left" : fx > 0.66 ? "right" : "center");
       scheduleSave();
     }
     placeOverlay();
