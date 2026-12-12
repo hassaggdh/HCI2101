@@ -544,9 +544,7 @@ function imageHtml(src, caption) {
     safeSrc +
     '\" alt=\"' +
     safeCaption +
-    '\" loading=\"lazy\"><figcaption>' +
-    safeCaption +
-    "</figcaption></figure><p><br></p>"
+    '\" loading=\"lazy\"></figure><p><br></p>'
   );
 }
 function insertImageFile(file) {
@@ -705,11 +703,9 @@ overlay.className = "img-overlay";
 overlay.hidden = true;
 overlay.innerHTML =
   '<div class="img-tools">' +
-  '<button type="button" data-a="right" title="إلى اليمين">⇥</button>' +
-  '<button type="button" data-a="center" title="وسط">↔</button>' +
-  '<button type="button" data-a="left" title="إلى اليسار">⇤</button>' +
-  '<button type="button" data-a="float-right" title="يمين والنص بجانبها">◨</button>' +
-  '<button type="button" data-a="float-left" title="يسار والنص بجانبها">◧</button>' +
+  '<button type="button" data-a="right" title="الصورة يمين والنص على يسارها">⇥</button>' +
+  '<button type="button" data-a="center" title="وسط (بدون نص بجانبها)">↔</button>' +
+  '<button type="button" data-a="left" title="الصورة يسار والنص على يمينها">⇤</button>' +
   '<span class="sep"></span>' +
   '<button type="button" data-up="-1" title="نقل للأعلى">↑</button>' +
   '<button type="button" data-up="1" title="نقل للأسفل">↓</button>' +
@@ -756,17 +752,21 @@ function selectFigure(fig) {
   placeOverlay();
 }
 function setAlign(fig, a) {
-  const isFloat = a.startsWith("float-");
-  const side = isFloat ? a.slice(6) : a;
+  const isFloat = a !== "center";
+  const side = a.replace("float-", "");
   fig.style.float = isFloat ? side : "";
   if (isFloat) {
-    fig.style.marginLeft = side === "right" ? "18px" : "0";
-    fig.style.marginRight = side === "left" ? "18px" : "0";
+    fig.style.marginLeft = side === "right" ? "20px" : "0";
+    fig.style.marginRight = side === "left" ? "20px" : "0";
+    fig.style.marginTop = "6px";
+    fig.style.marginBottom = "8px";
     if (fig.getBoundingClientRect().width > editor.clientWidth * 0.6)
       fig.style.width = "40%";
   } else {
-    fig.style.marginLeft = side === "left" ? "0" : "auto";
-    fig.style.marginRight = side === "right" ? "0" : "auto";
+    fig.style.marginLeft = "auto";
+    fig.style.marginRight = "auto";
+    fig.style.marginTop = "";
+    fig.style.marginBottom = "";
   }
   fig.dataset.align = a;
 }

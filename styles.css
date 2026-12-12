@@ -903,3 +903,8 @@ main{min-height:0;overflow:hidden}
 .img-overlay.hover-only .img-tools{display:none}
 .img-overlay.hover-only{border-color:rgba(216,179,107,.5)}
 .img-overlay .rz{width:16px;height:16px}
+
+#editor figure.image-note{padding:0;background:none;border:0;box-shadow:none;border-radius:0}
+#editor figure.image-note figcaption{display:none}
+#editor figure.image-note img{display:block;border:0;box-shadow:none;border-radius:12px;margin:0;max-width:100%}
+.img-overlay{border-radius:12px}
