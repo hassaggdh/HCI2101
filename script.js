@@ -764,8 +764,30 @@ function figChanged() {
   placeOverlay();
   scheduleSave();
 }
+let suppressClick = false;
+let hoverOnly = false;
 editor.addEventListener("click", (event) => {
+  if (suppressClick) return;
+  hoverOnly = false;
+  overlay.classList.remove("hover-only");
   selectFigure(event.target.closest && event.target.closest("figure.image-note"));
+});
+/* عند تمرير الماوس على الصورة تظهر مقابض التكبير فوراً */
+editor.addEventListener("pointerover", (event) => {
+  if (event.buttons) return;
+  const fig = event.target.closest && event.target.closest("figure.image-note");
+  if (!fig || fig === selFig) return;
+  if (selFig && !hoverOnly) return;
+  hoverOnly = true;
+  overlay.classList.add("hover-only");
+  selectFigure(fig);
+});
+document.addEventListener("pointerover", (event) => {
+  if (!hoverOnly || !selFig || event.buttons) return;
+  if (selFig.contains(event.target) || overlay.contains(event.target)) return;
+  hoverOnly = false;
+  overlay.classList.remove("hover-only");
+  selectFigure(null);
 });
 document.addEventListener("pointerdown", (event) => {
   if (!selFig) return;
@@ -807,6 +829,8 @@ overlay.querySelectorAll(".rz").forEach((h) =>
     if (!selFig) return;
     event.preventDefault();
     h.setPointerCapture(event.pointerId);
+    hoverOnly = false;
+    overlay.classList.remove("hover-only");
     const startX = event.clientX;
     const startW = selFig.getBoundingClientRect().width;
     const left = h.dataset.h.includes("w");
@@ -840,6 +864,8 @@ function dropTarget(y, fig) {
 editor.addEventListener("pointerdown", (event) => {
   const fig = event.target.closest && event.target.closest("figure.image-note");
   if (!fig || event.button !== 0) return;
+  hoverOnly = false;
+  overlay.classList.remove("hover-only");
   selectFigure(fig);
   const startX = event.clientX;
   const startY = event.clientY;
@@ -864,6 +890,12 @@ editor.addEventListener("pointerdown", (event) => {
     document.removeEventListener("pointerup", up);
     fig.classList.remove("moving");
     dropLine.hidden = true;
+    if (dragging) {
+      suppressClick = true;
+      setTimeout(() => (suppressClick = false), 50);
+      hoverOnly = false;
+      overlay.classList.remove("hover-only");
+    }
     if (dragging && target) {
       if (!target.ref) editor.appendChild(fig);
       else if (target.before) editor.insertBefore(fig, target.ref);
