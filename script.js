@@ -50,8 +50,6 @@ const colors = [
   "#ef6262",
   "#c084fc",
   "#38bdf8",
-  "#f59e0b",
-  "#f8fafc",
 ];
 const templates = {
   summary:
@@ -400,7 +398,6 @@ function renderEditor() {
   visualTitle.style.color = subject.color;
   editor.innerHTML = subject.body || "";
   updateStats();
-  $("#updatedAt").textContent = "آخر تعديل: " + formatDate(subject.updated);
 }
 function renderPalette() {
   const palette = $("#palette");
@@ -442,8 +439,7 @@ function formatDate(time) {
 }
 function updateStats() {
   const text = editor.innerText.trim();
-  $("#wordCount").textContent = (text ? text.split(/\s+/).length : 0) + " كلمة";
-  $("#charCount").textContent = text.length + " حرف";
+
 }
 function command(name, value = null) {
   editor.focus();
@@ -653,18 +649,6 @@ document.querySelectorAll("[data-template]").forEach((btn) =>
 $("#recordBtn").addEventListener("click", () => {
   if (mediaRecorder && mediaRecorder.state === "recording") stopRecording();
   else startRecording();
-});
-$("#exportBtn").addEventListener("click", () => {
-  syncActive();
-  const subject = activeSubject();
-  const blob = new Blob([subject.title + "\n\n" + editor.innerText], {
-    type: "text/plain;charset=utf-8",
-  });
-  const link = document.createElement("a");
-  link.href = URL.createObjectURL(blob);
-  link.download = subject.title.replace(/[\\/:*?"<>|]/g, "-") + ".txt";
-  link.click();
-  URL.revokeObjectURL(link.href);
 });
 window.addEventListener("beforeunload", () => {
   if (!currentUser) return;

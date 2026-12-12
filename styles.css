@@ -278,7 +278,7 @@ aside,
 main {
   min-width: 0;
   display: grid;
-  grid-template-rows: 62px minmax(0, 1fr) 96px;
+  grid-template-rows: 62px minmax(0, 1fr);
   background: #0d0e12;
 }
 .toolbar {
@@ -860,3 +860,9 @@ button,input,select,textarea{font-family:inherit}
 .app.hide-subjects ~ .rec-float{right:18px}
 .app.hide-subjects .bottom{padding-inline-start:200px}
 @media (max-width:760px){.rec-float{bottom:84px;right:14px}.app.hide-subjects .bottom{padding-inline-start:14px}}
+
+@media (max-width:760px){.rec-float{bottom:18px}.canvas{padding-bottom:90px}}
+.paper{min-height:calc(100vh - 215px)}
+.layout{grid-template-rows:minmax(0,1fr);min-height:0;overflow:hidden}
+main{min-height:0;overflow:hidden}
+@media (max-width:760px){.layout{overflow:visible}main{overflow:visible}}
