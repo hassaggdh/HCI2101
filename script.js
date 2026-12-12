@@ -214,31 +214,141 @@ function escapeText(text) {
   div.textContent = text;
   return div.innerHTML;
 }
+function subjectButton(subject) {
+  const item = document.createElement("button");
+  item.className = "subject" + (subject.id === activeId ? " active" : "");
+  item.draggable = true;
+  item.innerHTML =
+    "<span><b>" +
+    escapeText(subject.title) +
+    "</b><span>" +
+    formatDate(subject.updated) +
+    '</span></span><i class="badge" style="background:' +
+    subject.color +
+    '"></i>';
+  item.addEventListener("click", () => {
+    syncActive();
+    activeId = subject.id;
+    state.activeId = activeId;
+    renderAll();
+    persist();
+  });
+  item.addEventListener("dragstart", (event) => {
+    event.dataTransfer.setData("text/plain", subject.id);
+    event.dataTransfer.effectAllowed = "move";
+    item.classList.add("dragging");
+  });
+  item.addEventListener("dragend", () => item.classList.remove("dragging"));
+  return item;
+}
+function moveSubject(subjectId, folderId) {
+  const subject = state.subjects.find((s) => s.id === subjectId);
+  if (!subject || (subject.folderId || null) === (folderId || null)) return;
+  syncActive();
+  if (folderId) subject.folderId = folderId;
+  else delete subject.folderId;
+  persist();
+  renderSubjects();
+}
+function makeDropTarget(el, folderId) {
+  el.addEventListener("dragover", (event) => {
+    event.preventDefault();
+    event.dataTransfer.dropEffect = "move";
+    el.classList.add("drag-over");
+  });
+  el.addEventListener("dragleave", (event) => {
+    if (!el.contains(event.relatedTarget)) el.classList.remove("drag-over");
+  });
+  el.addEventListener("drop", (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    el.classList.remove("drag-over");
+    moveSubject(event.dataTransfer.getData("text/plain"), folderId);
+  });
+}
+function folderButton(text, title, handler) {
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "folder-act";
+  btn.textContent = text;
+  btn.title = title;
+  btn.addEventListener("click", (event) => {
+    event.stopPropagation();
+    handler();
+  });
+  return btn;
+}
 function renderSubjects() {
+  if (!Array.isArray(state.folders)) state.folders = [];
   const query = $("#search").value.trim().toLowerCase();
+  const matches = (s) => s.title.toLowerCase().includes(query);
   subjectsEl.innerHTML = "";
-  state.subjects
-    .filter((s) => s.title.toLowerCase().includes(query))
-    .forEach((subject) => {
-      const item = document.createElement("button");
-      item.className = "subject" + (subject.id === activeId ? " active" : "");
-      item.innerHTML =
-        "<span><b>" +
-        escapeText(subject.title) +
-        "</b><span>" +
-        formatDate(subject.updated) +
-        '</span></span><i class="badge" style="background:' +
-        subject.color +
-        '"></i>';
-      item.addEventListener("click", () => {
-        syncActive();
-        activeId = subject.id;
-        state.activeId = activeId;
-        renderAll();
+  state.folders.forEach((folder) => {
+    const inside = state.subjects.filter((s) => s.folderId === folder.id);
+    const shown = inside.filter(matches);
+    if (query && !shown.length && !folder.title.toLowerCase().includes(query))
+      return;
+    const open = query ? true : folder.open !== false;
+    const box = document.createElement("div");
+    box.className = "folder" + (open ? " open" : "");
+    const head = document.createElement("div");
+    head.className = "folder-head";
+    const name = document.createElement("span");
+    name.className = "folder-name";
+    name.textContent = (open ? "📂 " : "📁 ") + folder.title;
+    const count = document.createElement("span");
+    count.className = "folder-count";
+    count.textContent = inside.length;
+    head.append(
+      name,
+      count,
+      folderButton("✎", "إعادة تسمية المجلد", () => {
+        const t = prompt("اسم المجلد", folder.title);
+        if (t && t.trim()) {
+          folder.title = t.trim();
+          persist();
+          renderSubjects();
+        }
+      }),
+      folderButton("×", "حذف المجلد (المواد تبقى)", () => {
+        if (!confirm("حذف المجلد؟ المواد داخله ستبقى ولن تُحذف.")) return;
+        state.subjects.forEach((s) => {
+          if (s.folderId === folder.id) delete s.folderId;
+        });
+        state.folders = state.folders.filter((f) => f.id !== folder.id);
         persist();
-      });
-      subjectsEl.appendChild(item);
+        renderSubjects();
+      }),
+    );
+    head.addEventListener("click", () => {
+      folder.open = !open;
+      persist();
+      renderSubjects();
     });
+    box.appendChild(head);
+    if (open) {
+      const body = document.createElement("div");
+      body.className = "folder-body";
+      if (shown.length) shown.forEach((s) => body.appendChild(subjectButton(s)));
+      else if (!query) {
+        const hint = document.createElement("p");
+        hint.className = "folder-empty";
+        hint.textContent = "اسحب مادة وأفلتها هنا";
+        body.appendChild(hint);
+      }
+      box.appendChild(body);
+    }
+    makeDropTarget(box, folder.id);
+    subjectsEl.appendChild(box);
+  });
+  const loose = document.createElement("div");
+  loose.className = "loose";
+  state.subjects
+    .filter((s) => !state.folders.some((f) => f.id === s.folderId))
+    .filter(matches)
+    .forEach((s) => loose.appendChild(subjectButton(s)));
+  makeDropTarget(loose, null);
+  subjectsEl.appendChild(loose);
 }
 function renderEditor() {
   const subject = activeSubject();
@@ -439,6 +549,15 @@ $("#addSubject").addEventListener("click", () => {
   persist();
   titleInput.focus();
   titleInput.select();
+});
+$("#addFolder").addEventListener("click", () => {
+  const title = prompt("اسم المجلد الجديد");
+  if (!title || !title.trim()) return;
+  if (!Array.isArray(state.folders)) state.folders = [];
+  const id = crypto.randomUUID ? crypto.randomUUID() : String(Date.now());
+  state.folders.push({ id, title: title.trim(), open: true });
+  persist();
+  renderSubjects();
 });
 $("#deleteBtn").addEventListener("click", () => {
   if (state.subjects.length <= 1) {
