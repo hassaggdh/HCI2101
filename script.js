@@ -397,6 +397,7 @@ function renderEditor() {
   visualTitle.textContent = subject.title;
   visualTitle.style.color = subject.color;
   editor.innerHTML = subject.body || "";
+  if (typeof selectFigure === "function") selectFigure(null);
   updateStats();
 }
 function renderPalette() {
@@ -650,6 +651,180 @@ $("#recordBtn").addEventListener("click", () => {
   if (mediaRecorder && mediaRecorder.state === "recording") stopRecording();
   else startRecording();
 });
+
+/* ===== التحكم بالصور: تحديد، تغيير الحجم، المحاذاة، النقل ===== */
+const paperEl = document.querySelector(".paper");
+const overlay = document.createElement("div");
+overlay.className = "img-overlay";
+overlay.hidden = true;
+overlay.innerHTML =
+  '<div class="img-tools">' +
+  '<button type="button" data-a="right" title="يمين">⇥</button>' +
+  '<button type="button" data-a="center" title="وسط">↔</button>' +
+  '<button type="button" data-a="left" title="يسار">⇤</button>' +
+  '<span class="sep"></span>' +
+  '<button type="button" data-w="25" title="25%">¼</button>' +
+  '<button type="button" data-w="50" title="50%">½</button>' +
+  '<button type="button" data-w="100" title="عرض كامل">▭</button>' +
+  '<span class="sep"></span>' +
+  '<button type="button" data-del="1" title="حذف الصورة" class="del">×</button></div>' +
+  '<i class="rz" data-h="nw"></i><i class="rz" data-h="ne"></i><i class="rz" data-h="sw"></i><i class="rz" data-h="se"></i>';
+paperEl.appendChild(overlay);
+const dropLine = document.createElement("div");
+dropLine.className = "drop-line";
+dropLine.hidden = true;
+paperEl.appendChild(dropLine);
+let selFig = null;
+let figKeys = false;
+
+function placeOverlay() {
+  if (!selFig || !editor.contains(selFig)) {
+    overlay.hidden = true;
+    return;
+  }
+  const p = paperEl.getBoundingClientRect();
+  const r = selFig.getBoundingClientRect();
+  overlay.hidden = false;
+  overlay.style.left = r.left - p.left + "px";
+  overlay.style.top = r.top - p.top + "px";
+  overlay.style.width = r.width + "px";
+  overlay.style.height = r.height + "px";
+}
+function selectFigure(fig) {
+  if (selFig) selFig.classList.remove("selected");
+  selFig = fig;
+  figKeys = !!fig;
+  if (fig) fig.classList.add("selected");
+  placeOverlay();
+}
+function setAlign(fig, a) {
+  fig.style.marginLeft = a === "left" ? "0" : "auto";
+  fig.style.marginRight = a === "right" ? "0" : "auto";
+  fig.dataset.align = a;
+}
+function figChanged() {
+  placeOverlay();
+  scheduleSave();
+}
+editor.addEventListener("click", (event) => {
+  selectFigure(event.target.closest && event.target.closest("figure.image-note"));
+});
+document.addEventListener("pointerdown", (event) => {
+  if (!selFig) return;
+  if (overlay.contains(event.target) || selFig.contains(event.target)) return;
+  selectFigure(null);
+});
+document.addEventListener("keydown", (event) => {
+  if (!selFig) return;
+  if (figKeys && (event.key === "Delete" || event.key === "Backspace")) {
+    event.preventDefault();
+    selFig.remove();
+    selectFigure(null);
+    scheduleSave();
+    return;
+  }
+  if (event.key === "Escape") selectFigure(null);
+  else if (!event.ctrlKey && !event.metaKey) figKeys = false;
+});
+overlay.querySelector(".img-tools").addEventListener("click", (event) => {
+  const btn = event.target.closest("button");
+  if (!btn || !selFig) return;
+  if (btn.dataset.a) setAlign(selFig, btn.dataset.a);
+  else if (btn.dataset.w) {
+    selFig.style.width = btn.dataset.w + "%";
+  } else if (btn.dataset.del) {
+    selFig.remove();
+    selectFigure(null);
+    scheduleSave();
+    return;
+  }
+  figChanged();
+});
+overlay.querySelectorAll(".rz").forEach((h) =>
+  h.addEventListener("pointerdown", (event) => {
+    if (!selFig) return;
+    event.preventDefault();
+    h.setPointerCapture(event.pointerId);
+    const startX = event.clientX;
+    const startW = selFig.getBoundingClientRect().width;
+    const left = h.dataset.h.includes("w");
+    const maxW = editor.clientWidth;
+    const move = (e) => {
+      const dx = (left ? -1 : 1) * (e.clientX - startX);
+      const w = Math.max(60, Math.min(maxW, startW + dx));
+      selFig.style.width = w + "px";
+      placeOverlay();
+    };
+    const up = () => {
+      h.removeEventListener("pointermove", move);
+      h.removeEventListener("pointerup", up);
+      scheduleSave();
+    };
+    h.addEventListener("pointermove", move);
+    h.addEventListener("pointerup", up);
+  }),
+);
+/* نقل الصورة بالسحب إلى مكان آخر بين الفقرات */
+function dropTarget(y, fig) {
+  const blocks = Array.from(editor.children).filter((el) => el !== fig);
+  if (!blocks.length) return { ref: null, before: true, y: 0 };
+  for (const el of blocks) {
+    const r = el.getBoundingClientRect();
+    if (y < r.top + r.height / 2) return { ref: el, before: true, y: r.top };
+  }
+  const last = blocks[blocks.length - 1];
+  return { ref: last, before: false, y: last.getBoundingClientRect().bottom };
+}
+editor.addEventListener("pointerdown", (event) => {
+  const fig = event.target.closest && event.target.closest("figure.image-note");
+  if (!fig || event.button !== 0) return;
+  selectFigure(fig);
+  const startX = event.clientX;
+  const startY = event.clientY;
+  let dragging = false;
+  let target = null;
+  const move = (e) => {
+    if (!dragging && Math.hypot(e.clientX - startX, e.clientY - startY) > 6) {
+      dragging = true;
+      fig.classList.add("moving");
+    }
+    if (!dragging) return;
+    e.preventDefault();
+    target = dropTarget(e.clientY, fig);
+    const p = paperEl.getBoundingClientRect();
+    dropLine.hidden = false;
+    dropLine.style.top = target.y - p.top + "px";
+  };
+  const up = () => {
+    document.removeEventListener("pointermove", move);
+    document.removeEventListener("pointerup", up);
+    fig.classList.remove("moving");
+    dropLine.hidden = true;
+    if (dragging && target) {
+      if (!target.ref) editor.appendChild(fig);
+      else if (target.before) editor.insertBefore(fig, target.ref);
+      else target.ref.after(fig);
+      scheduleSave();
+    }
+    placeOverlay();
+  };
+  document.addEventListener("pointermove", move);
+  document.addEventListener("pointerup", up);
+});
+editor.addEventListener("dragstart", (event) => {
+  if (event.target.closest && event.target.closest("figure.image-note"))
+    event.preventDefault();
+});
+editor.addEventListener("input", placeOverlay);
+window.addEventListener("resize", placeOverlay);
+$(".canvas").addEventListener("scroll", placeOverlay);
+
+/* خط الصفحة A4 (خافت) */
+if (window.ResizeObserver)
+  new ResizeObserver(() => {
+    paperEl.style.setProperty("--pg", (paperEl.offsetWidth * 1.4142).toFixed(1) + "px");
+    placeOverlay();
+  }).observe(paperEl);
 window.addEventListener("beforeunload", () => {
   if (!currentUser) return;
   syncActive();

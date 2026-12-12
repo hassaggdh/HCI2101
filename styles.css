@@ -866,3 +866,24 @@ button,input,select,textarea{font-family:inherit}
 .layout{grid-template-rows:minmax(0,1fr);min-height:0;overflow:hidden}
 main{min-height:0;overflow:hidden}
 @media (max-width:760px){.layout{overflow:visible}main{overflow:visible}}
+
+.toolbar{scrollbar-width:none}
+.toolbar::-webkit-scrollbar{display:none;height:0}
+.paper{max-width:794px;min-height:var(--pg,1123px)}
+#editor{min-height:calc(var(--pg,1123px) - 250px)}
+.paper::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:repeating-linear-gradient(to bottom,transparent 0,transparent calc(var(--pg,1123px) - 1px),rgba(255,255,255,.1) calc(var(--pg,1123px) - 1px),rgba(255,255,255,.1) var(--pg,1123px))}
+#editor figure.image-note{display:block;width:fit-content;max-width:100%;margin-left:auto;margin-right:auto;box-sizing:border-box;cursor:grab}
+#editor figure.image-note img{width:100%;margin:0;pointer-events:none;-webkit-user-drag:none}
+#editor figure.image-note.selected{touch-action:none}
+#editor figure.image-note.moving{opacity:.45;cursor:grabbing}
+.img-overlay{position:absolute;z-index:30;pointer-events:none;border:2px solid #d8b36b;border-radius:14px}
+.img-overlay .img-tools{position:absolute;top:-46px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:4px;padding:5px 8px;border-radius:12px;background:#1d1f27;border:1px solid var(--border);box-shadow:0 10px 30px rgba(0,0,0,.45);pointer-events:auto;white-space:nowrap}
+.img-tools button{width:28px;height:28px;border-radius:8px;background:transparent;color:var(--text);font-size:15px;padding:0}
+.img-tools button:hover{background:#2c2f3a}
+.img-tools .del:hover{background:rgba(239,98,98,.25);color:#ef6262}
+.img-tools .sep{width:1px;height:18px;background:var(--border);margin:0 3px}
+.img-overlay .rz{position:absolute;width:14px;height:14px;background:#d8b36b;border:2px solid #17181e;border-radius:50%;pointer-events:auto;touch-action:none}
+.rz[data-h=nw]{left:-8px;top:-8px;cursor:nwse-resize}.rz[data-h=ne]{right:-8px;top:-8px;cursor:nesw-resize}
+.rz[data-h=sw]{left:-8px;bottom:-8px;cursor:nesw-resize}.rz[data-h=se]{right:-8px;bottom:-8px;cursor:nwse-resize}
+.drop-line{position:absolute;left:30px;right:30px;height:3px;border-radius:3px;background:#d8b36b;z-index:25;pointer-events:none}
+@media print{.paper::after,.img-overlay,.drop-line{display:none!important}}
