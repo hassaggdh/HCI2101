@@ -463,7 +463,23 @@ function applyAutoDir() {
       if (el.getAttribute("dir") !== "auto") el.setAttribute("dir", "auto");
     });
 }
+function upgradeImages() {
+  editor.querySelectorAll("img").forEach((img) => {
+    if (img.closest("figure.image-note") || img.closest(".audio-note")) return;
+    const fig = document.createElement("figure");
+    fig.className = "image-note";
+    fig.contentEditable = "false";
+    if (img.style.width && img.style.width.endsWith("px"))
+      fig.style.width = img.style.width;
+    img.removeAttribute("style");
+    img.removeAttribute("width");
+    img.removeAttribute("height");
+    img.replaceWith(fig);
+    fig.appendChild(img);
+  });
+}
 function updateStats() {
+  upgradeImages();
   applyAutoDir();
   const text = editor.innerText.trim();
 
@@ -754,7 +770,17 @@ function setAlign(fig, a) {
   }
   fig.dataset.align = a;
 }
+function topBlock(el) {
+  while (el.parentElement && el.parentElement !== editor) el = el.parentElement;
+  return el;
+}
 function moveFigure(fig, dir) {
+  const top = topBlock(fig);
+  if (top !== fig) {
+    if (dir < 0) editor.insertBefore(fig, top);
+    else top.after(fig);
+    return;
+  }
   const sib = dir < 0 ? fig.previousElementSibling : fig.nextElementSibling;
   if (!sib) return;
   if (dir < 0) editor.insertBefore(fig, sib);
