@@ -908,3 +908,4 @@ main{min-height:0;overflow:hidden}
 #editor figure.image-note figcaption{display:none}
 #editor figure.image-note img{display:block;border:0;box-shadow:none;border-radius:12px;margin:0;max-width:100%}
 .img-overlay{border-radius:12px}
+#editor::after{content:"";display:block;clear:both}
