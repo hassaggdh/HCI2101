@@ -751,7 +751,27 @@ function selectFigure(fig) {
   if (fig) fig.classList.add("selected");
   placeOverlay();
 }
+function setFree(fig, x, y) {
+  const ew = editor.clientWidth;
+  const eh = editor.offsetHeight;
+  const w = Math.min(fig.offsetWidth, ew);
+  const h = fig.offsetHeight;
+  x = Math.max(0, Math.min(ew - w, x));
+  y = Math.max(0, Math.min(Math.max(0, eh - h), y));
+  fig.style.position = "absolute";
+  fig.style.float = "none";
+  fig.style.margin = "0";
+  fig.style.right = "auto";
+  fig.style.left = ((x / ew) * 100).toFixed(2) + "%";
+  fig.style.top = Math.round(y) + "px";
+  fig.style.width = ((w / ew) * 100).toFixed(2) + "%";
+  fig.dataset.align = "free";
+}
 function setAlign(fig, a) {
+  if (fig.dataset.align === "free") {
+    ["position", "left", "top", "right"].forEach((k) => (fig.style[k] = ""));
+    fig.style.margin = "";
+  }
   const isFloat = a !== "center";
   const side = a.replace("float-", "");
   fig.style.float = isFloat ? side : "";
@@ -836,18 +856,24 @@ overlay.querySelector(".img-tools").addEventListener("click", (event) => {
   const btn = event.target.closest("button");
   if (!btn || !selFig) return;
   if (btn.dataset.a) setAlign(selFig, btn.dataset.a);
-  else if (btn.dataset.up) moveFigure(selFig, Number(btn.dataset.up));
-  else if (btn.dataset.z) {
+  else if (btn.dataset.up) {
+    if (selFig.dataset.align === "free")
+      setFree(selFig, selFig.offsetLeft, selFig.offsetTop + 40 * Number(btn.dataset.up));
+    else moveFigure(selFig, Number(btn.dataset.up));
+  } else if (btn.dataset.z) {
     const w = selFig.getBoundingClientRect().width * Number(btn.dataset.z);
     selFig.style.width = Math.max(60, Math.min(editor.clientWidth, w)) + "px";
   } else if (btn.dataset.w) {
     selFig.style.width = btn.dataset.w + "%";
+    if (selFig.dataset.align === "free") selFig.style.left = "0%";
   } else if (btn.dataset.del) {
     selFig.remove();
     selectFigure(null);
     scheduleSave();
     return;
   }
+  if (selFig.dataset.align === "free")
+    setFree(selFig, selFig.offsetLeft, selFig.offsetTop);
   figChanged();
 });
 overlay.querySelectorAll(".rz").forEach((h) =>
@@ -860,33 +886,34 @@ overlay.querySelectorAll(".rz").forEach((h) =>
     const startX = event.clientX;
     const startW = selFig.getBoundingClientRect().width;
     const left = h.dataset.h.includes("w");
-    const maxW = editor.clientWidth;
+    const free = selFig.dataset.align === "free";
+    const fig = selFig;
+    const startLeft = free ? fig.offsetLeft : 0;
+    const maxW = free
+      ? left
+        ? startLeft + startW
+        : editor.clientWidth - startLeft
+      : editor.clientWidth;
     const move = (e) => {
       const dx = (left ? -1 : 1) * (e.clientX - startX);
       const w = Math.max(60, Math.min(maxW, startW + dx));
-      selFig.style.width = w + "px";
+      fig.style.width = w + "px";
+      if (free && left)
+        fig.style.left = (((startLeft + startW - w) / editor.clientWidth) * 100).toFixed(2) + "%";
       placeOverlay();
     };
     const up = () => {
       h.removeEventListener("pointermove", move);
       h.removeEventListener("pointerup", up);
+      fig.style.width = ((fig.offsetWidth / editor.clientWidth) * 100).toFixed(2) + "%";
+      placeOverlay();
       scheduleSave();
     };
     h.addEventListener("pointermove", move);
     h.addEventListener("pointerup", up);
   }),
 );
-/* نقل الصورة بالسحب إلى مكان آخر بين الفقرات */
-function dropTarget(y, fig) {
-  const blocks = Array.from(editor.children).filter((el) => el !== fig);
-  if (!blocks.length) return { ref: null, before: true, y: 0 };
-  for (const el of blocks) {
-    const r = el.getBoundingClientRect();
-    if (y < r.top + r.height / 2) return { ref: el, before: true, y: r.top };
-  }
-  const last = blocks[blocks.length - 1];
-  return { ref: last, before: false, y: last.getBoundingClientRect().bottom };
-}
+/* نقل الصورة بالسحب إلى أي مكان فاضي في الصفحة (موضع حر بنسب مئوية = متجاوب) */
 editor.addEventListener("pointerdown", (event) => {
   const fig = event.target.closest && event.target.closest("figure.image-note");
   if (!fig || event.button !== 0) return;
@@ -895,41 +922,35 @@ editor.addEventListener("pointerdown", (event) => {
   selectFigure(fig);
   const startX = event.clientX;
   const startY = event.clientY;
+  const r0 = fig.getBoundingClientRect();
+  const gx = startX - r0.left;
+  const gy = startY - r0.top;
+  const er0 = editor.getBoundingClientRect();
+  const offX = r0.left - er0.left;
+  const offY = r0.top - er0.top;
   let dragging = false;
-  let target = null;
-  let lastX = startX;
   const move = (e) => {
-    lastX = e.clientX;
     if (!dragging && Math.hypot(e.clientX - startX, e.clientY - startY) > 6) {
       dragging = true;
       fig.classList.add("moving");
+      if (fig.parentElement !== editor) editor.insertBefore(fig, topBlock(fig));
+      setFree(fig, offX, offY);
     }
     if (!dragging) return;
     e.preventDefault();
-    target = dropTarget(e.clientY, fig);
-    const p = paperEl.getBoundingClientRect();
-    dropLine.hidden = false;
-    dropLine.style.top = target.y - p.top + "px";
+    const er = editor.getBoundingClientRect();
+    setFree(fig, e.clientX - er.left - gx, e.clientY - er.top - gy);
+    placeOverlay();
   };
   const up = () => {
     document.removeEventListener("pointermove", move);
     document.removeEventListener("pointerup", up);
     fig.classList.remove("moving");
-    dropLine.hidden = true;
     if (dragging) {
       suppressClick = true;
       setTimeout(() => (suppressClick = false), 50);
       hoverOnly = false;
       overlay.classList.remove("hover-only");
-    }
-    if (dragging && target) {
-      if (!target.ref) editor.appendChild(fig);
-      else if (target.before) editor.insertBefore(fig, target.ref);
-      else target.ref.after(fig);
-      const er = editor.getBoundingClientRect();
-      const fx = (lastX - er.left) / er.width;
-      if (fig.getBoundingClientRect().width < er.width * 0.9)
-        setAlign(fig, fx < 0.33 ? "left" : fx > 0.66 ? "right" : "center");
       scheduleSave();
     }
     placeOverlay();
