@@ -830,3 +830,22 @@ button,input,select,textarea{font-family:inherit}
 #editor{font-family:"Thmanyah Serif Text","Thmanyah Sans",serif}
 .note-title,.paper h1{font-family:"Thmanyah Serif Display","Thmanyah Sans",serif;font-weight:700}
 .brand{font-family:"Thmanyah Serif Display","Thmanyah Sans",serif;font-weight:900}
+
+.subject{cursor:pointer;outline:0}
+.subject:focus-visible{border-color:rgba(216,179,107,.7)}
+.subject-top{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px}
+.subject-top b{margin:0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.subject-del{flex:none;width:20px;height:20px;line-height:18px;padding:0;border-radius:50%;background:transparent;color:var(--muted);font-size:15px;opacity:.55;transition:.15s}
+.subject:hover .subject-del,.subject-del:focus-visible{opacity:1}
+.subject-del:hover{background:rgba(239,98,98,.2);color:#ef6262;opacity:1}
+.folder-dot{flex:none;width:12px;height:12px;border-radius:4px;display:inline-block}
+.folder-head .folder-name{color:var(--fc,#fff)}
+.folder-arrow{color:var(--muted);font-size:12px}
+.bottom{position:sticky;bottom:0;z-index:20}
+@media (max-width:760px){.bottom{position:fixed;left:0;right:0;bottom:0;padding:12px 14px;flex-wrap:wrap;gap:8px}.canvas{padding-bottom:130px}}
+.bottom{gap:12px;padding:12px 18px}
+.stats{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;min-width:0}
+.stats span{white-space:nowrap}
+.rec{flex-wrap:nowrap;flex:none}
+.rec button{padding:10px 12px;white-space:nowrap}
+@media (max-width:760px){.rec{flex-wrap:wrap}}

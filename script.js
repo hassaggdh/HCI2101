@@ -215,17 +215,29 @@ function escapeText(text) {
   return div.innerHTML;
 }
 function subjectButton(subject) {
-  const item = document.createElement("button");
+  const item = document.createElement("div");
   item.className = "subject" + (subject.id === activeId ? " active" : "");
   item.draggable = true;
+  item.tabIndex = 0;
+  item.setAttribute("role", "button");
   item.innerHTML =
-    "<span><b>" +
+    '<div><div class="subject-top"><b>' +
     escapeText(subject.title) +
-    "</b><span>" +
+    '</b><button type="button" class="subject-del" title="حذف المادة" aria-label="حذف المادة">×</button></div><span>' +
     formatDate(subject.updated) +
-    '</span></span><i class="badge" style="background:' +
+    '</span></div><i class="badge" style="background:' +
     subject.color +
     '"></i>';
+  item.querySelector(".subject-del").addEventListener("click", (event) => {
+    event.stopPropagation();
+    deleteSubject(subject.id);
+  });
+  item.addEventListener("keydown", (event) => {
+    if (event.target === item && (event.key === "Enter" || event.key === " ")) {
+      event.preventDefault();
+      item.click();
+    }
+  });
   item.addEventListener("click", () => {
     syncActive();
     activeId = subject.id;
@@ -240,6 +252,24 @@ function subjectButton(subject) {
   });
   item.addEventListener("dragend", () => item.classList.remove("dragging"));
   return item;
+}
+function deleteSubject(id) {
+  const target = state.subjects.find((s) => s.id === id);
+  if (!target) return;
+  if (!confirm("حذف المادة «" + target.title + "»؟")) return;
+  if (state.subjects.length <= 1) {
+    target.title = "مادة جديدة";
+    target.body = "<p></p>";
+    delete target.folderId;
+    activeId = target.id;
+  } else {
+    syncActive();
+    state.subjects = state.subjects.filter((s) => s.id !== id);
+    if (activeId === id) activeId = state.subjects[0].id;
+  }
+  state.activeId = activeId;
+  renderAll();
+  persist();
 }
 function moveSubject(subjectId, folderId) {
   const subject = state.subjects.find((s) => s.id === subjectId);
@@ -288,6 +318,8 @@ function renderSubjects() {
     const shown = inside.filter(matches);
     if (query && !shown.length && !folder.title.toLowerCase().includes(query))
       return;
+    if (!folder.color)
+      folder.color = colors[Math.floor(Math.random() * colors.length)];
     const open = query ? true : folder.open !== false;
     const box = document.createElement("div");
     box.className = "folder" + (open ? " open" : "");
@@ -295,13 +327,23 @@ function renderSubjects() {
     head.className = "folder-head";
     const name = document.createElement("span");
     name.className = "folder-name";
-    name.textContent = (open ? "📂 " : "📁 ") + folder.title;
+    name.textContent = folder.title;
+    const dot = document.createElement("i");
+    dot.className = "folder-dot";
+    dot.style.background = folder.color;
+    const arrow = document.createElement("span");
+    arrow.className = "folder-arrow";
+    arrow.textContent = open ? "▾" : "◂";
+    box.style.borderColor = folder.color + "88";
+    box.style.setProperty("--fc", folder.color);
     const count = document.createElement("span");
     count.className = "folder-count";
     count.textContent = inside.length;
     head.append(
+      dot,
       name,
       count,
+      arrow,
       folderButton("✎", "إعادة تسمية المجلد", () => {
         const t = prompt("اسم المجلد", folder.title);
         if (t && t.trim()) {
@@ -555,23 +597,14 @@ $("#addFolder").addEventListener("click", () => {
   if (!title || !title.trim()) return;
   if (!Array.isArray(state.folders)) state.folders = [];
   const id = crypto.randomUUID ? crypto.randomUUID() : String(Date.now());
-  state.folders.push({ id, title: title.trim(), open: true });
+  state.folders.push({
+    id,
+    title: title.trim(),
+    open: true,
+    color: colors[Math.floor(Math.random() * colors.length)],
+  });
   persist();
   renderSubjects();
-});
-$("#deleteBtn").addEventListener("click", () => {
-  if (state.subjects.length <= 1) {
-    editor.innerHTML = "";
-    titleInput.value = "مادة جديدة";
-    scheduleSave();
-    return;
-  }
-  if (!confirm("هل تريد حذف هذه المادة؟")) return;
-  state.subjects = state.subjects.filter((s) => s.id !== activeId);
-  activeId = state.subjects[0].id;
-  state.activeId = activeId;
-  renderAll();
-  persist();
 });
 $("#saveBtn").addEventListener("click", () => {
   syncActive();
