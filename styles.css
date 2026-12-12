@@ -849,3 +849,14 @@ button,input,select,textarea{font-family:inherit}
 .rec{flex-wrap:nowrap;flex:none}
 .rec button{padding:10px 12px;white-space:nowrap}
 @media (max-width:760px){.rec{flex-wrap:wrap}}
+
+.rec-float{position:fixed;right:18px;bottom:18px;z-index:40;display:flex;align-items:center;gap:10px}
+.rec-float .record-status{background:rgba(20,21,27,.9);border:1px solid var(--border);border-radius:999px;padding:6px 12px;font-size:12px;color:var(--muted)}
+#recordBtn{display:flex;align-items:center;gap:8px;border:0;border-radius:999px;padding:13px 20px;font-weight:800;color:#fff;background:linear-gradient(135deg,#7c6cf0,#38bdf8);box-shadow:0 10px 28px rgba(124,108,240,.38);transition:.2s}
+#recordBtn:hover{transform:translateY(-2px);box-shadow:0 14px 32px rgba(124,108,240,.5)}
+#recordBtn i{width:10px;height:10px;margin:0;border-radius:50%;background:#fff}
+#recordBtn.recording{background:linear-gradient(135deg,#38bdf8,#7c6cf0);box-shadow:0 0 0 7px rgba(56,189,248,.2),0 10px 28px rgba(56,189,248,.35)}
+#recordBtn.recording i{animation:pulse 1s infinite}
+.app.hide-subjects ~ .rec-float{right:18px}
+.app.hide-subjects .bottom{padding-inline-start:200px}
+@media (max-width:760px){.rec-float{bottom:84px;right:14px}.app.hide-subjects .bottom{padding-inline-start:14px}}
