@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>دليل الحاج — مناسك الحج خطوة بخطوة</title>
+<meta name="description" content="دليل مبسّط للحاج الجديد: الإحرام، التروية، عرفة، مزدلفة، الجمرات، الطواف والسعي، بالخطوات والرسومات.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#EFE5CF;--paper:#FBF7EE;--ink:#1D2A24;--ink-2:#3A4A42;--ink-3:#5B6A61;
+  --line:rgba(29,42,36,.14);--gold:#B8862A;--gold-2:#E2B85A;--emerald:#0E7A5F;--emerald-d:#0a5a46;
+  --kaaba:#17120D;--panel:#14211C;--panel-2:#1D3028;--water:#6FA8C9;
+  --ease:cubic-bezier(.2,.7,.1,1);
+  --serif:"Amiri","Traditional Arabic",Georgia,serif;
+  --sans:"IBM Plex Sans Arabic","Segoe UI",Tahoma,system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.75;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+h1,h2,h3{font-family:var(--serif);font-weight:700}
+.lab{font-size:12px;font-weight:600;color:var(--ink-3);letter-spacing:0}
+.lab b{color:var(--gold);font-weight:700}
+section[id]{scroll-margin-top:84px}
+
+/* ---------- NAV ---------- */
+.nav{position:fixed;top:0;inset-inline:0;z-index:60;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 4vw;opacity:0;transform:translateY(-10px);transition:opacity .8s var(--ease),transform .8s var(--ease),background .4s,box-shadow .4s;pointer-events:none}
+.nav.on{opacity:1;transform:none;pointer-events:auto}
+.nav.solid{background:rgba(251,247,238,.94);box-shadow:0 1px 0 var(--line);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--serif);font-size:24px;font-weight:700}
+.links{display:flex;gap:28px}
+.links a{font-size:14px;font-weight:500;color:var(--ink-2);padding:4px 0;border-bottom:1px solid transparent;transition:border-color .3s}
+.links a:hover{border-color:var(--ink)}
+.pill-dark{background:var(--ink);color:var(--paper);font-size:14px;font-weight:600;padding:10px 20px;border-radius:99px;transition:transform .4s var(--ease)}
+.pill-dark:hover{transform:translateY(-2px)}
+
+/* ---------- HERO ---------- */
+.hero{position:relative;height:100svh;min-height:620px;overflow:hidden;isolation:isolate;background:var(--bg)}
+.hero video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
+.shade{position:absolute;inset:0;z-index:1;pointer-events:none;background:
+  radial-gradient(120% 95% at 88% 108%,color-mix(in srgb,var(--bg) 97%,transparent) 0%,color-mix(in srgb,var(--bg) 90%,transparent) 36%,transparent 68%),
+  linear-gradient(180deg,color-mix(in srgb,var(--bg) 72%,transparent) 0%,transparent 17%),
+  linear-gradient(0deg,color-mix(in srgb,var(--bg) 60%,transparent) 0%,transparent 22%)}
+.copy{position:absolute;z-index:3;inset-inline-start:5vw;bottom:13vh;max-width:580px}
+.eyebrow{display:flex;align-items:center;gap:12px;color:var(--ink-2);margin-bottom:14px;font-weight:600;font-size:14px}
+.eyebrow i{display:block;width:30px;height:1px;background:var(--ink-2)}
+h1{font-size:clamp(42px,5.2vw,78px);line-height:1.12}
+h1 em{font-style:normal;color:var(--emerald)}
+.lede{font-size:17px;color:var(--ink-2);margin:16px 0 26px;max-width:500px}
+.cta-row{display:flex;align-items:center;gap:24px;flex-wrap:wrap}
+.cta{display:inline-flex;align-items:center;gap:14px;padding:8px 24px 8px 8px;border-radius:99px;font-weight:700;font-size:15px;color:#2a1c05;background:linear-gradient(135deg,var(--gold-2),var(--gold));box-shadow:0 10px 26px -10px rgba(184,134,42,.7);transition:transform .4s var(--ease)}
+.cta:hover{transform:translateY(-2px)}
+.cta .ar{width:34px;height:34px;border-radius:50%;background:var(--ink);color:var(--paper);display:grid;place-items:center;font-size:15px}
+.ulink{font-size:15px;font-weight:600;border-bottom:1px solid var(--ink);padding-bottom:1px}
+.strip{position:absolute;z-index:3;inset-inline:5vw;bottom:24px;display:flex;align-items:center;justify-content:space-between;gap:12px;pointer-events:none}
+.strip>*{pointer-events:auto}
+.frost{background:rgba(251,247,238,.82);border:1px solid var(--line);border-radius:99px;padding:8px 18px;font-size:13px;font-weight:600;transition:transform .4s var(--ease)}
+.frost:hover{transform:translateY(-2px)}
+.scrollcue{color:var(--ink-2);font-size:13px;font-weight:600;display:flex;align-items:center;gap:8px}
+.scrollcue i{width:1px;height:26px;background:var(--ink-2);display:block;animation:cue 2s ease-in-out infinite;transform-origin:top}
+@keyframes cue{0%,100%{transform:scaleY(.3)}50%{transform:scaleY(1)}}
+.playpill{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:8;display:none}.playpill.show{display:block}
+.rv{opacity:0;transform:translateY(18px);filter:blur(6px);transition:opacity .9s var(--ease),transform .9s var(--ease),filter .9s var(--ease);transition-delay:calc(var(--d,0)*90ms)}
+.is-revealed .rv{opacity:1;transform:none;filter:none}
+.rm *{transition:none!important;animation:none!important}
+
+/* ---------- SECTIONS ---------- */
+.sec{padding:96px 5vw 20px}
+.sec.first{background:linear-gradient(180deg,var(--bg) 0,var(--paper) 220px)}
+.sec.dark{background:linear-gradient(180deg,var(--panel-2),var(--panel));color:#F3EEDD;margin-top:80px;padding-bottom:96px}
+.sec.dark .lab{color:rgba(243,238,221,.6)}.sec.dark p{color:rgba(243,238,221,.78)}
+.head2{display:grid;grid-template-columns:1.2fr 1fr;gap:5vw;align-items:end;margin-bottom:44px}
+h2{font-size:clamp(34px,4.6vw,64px);line-height:1.15}
+.head2 p{color:var(--ink-2);font-size:17px;max-width:480px}
+.sr{opacity:0;transform:translateY(26px);transition:opacity .9s var(--ease),transform .9s var(--ease);transition-delay:calc(var(--d,0)*100ms)}
+.sr.in{opacity:1;transform:none}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.card{border:1px solid var(--line);border-radius:22px;padding:24px;background:rgba(255,255,255,.55);display:flex;flex-direction:column;gap:8px}
+.card h3{font-size:28px;line-height:1.2}.card p{color:var(--ink-2);font-size:15px}
+.card .tag{align-self:flex-start;font-size:12px;font-weight:700;padding:3px 12px;border-radius:99px;background:rgba(14,122,95,.12);color:var(--emerald-d)}
+.card .tag.gold{background:rgba(184,134,42,.16);color:#7a5710}
+
+/* route */
+.route{list-style:none;display:flex;gap:0;margin-top:34px;overflow-x:auto;padding:6px 2px 16px;scroll-snap-type:x mandatory}
+.route li{flex:1 0 150px;scroll-snap-align:start;position:relative;padding-inline-end:12px}
+.route li::after{content:"";position:absolute;top:21px;inset-inline-start:46px;inset-inline-end:-6px;height:2px;background:repeating-linear-gradient(90deg,var(--gold) 0 6px,transparent 6px 11px)}
+.route li:last-child::after{display:none}
+.route .n{width:42px;height:42px;border-radius:50%;background:var(--ink);color:var(--paper);display:grid;place-items:center;font-weight:700;position:relative;z-index:1}
+.route b{display:block;margin-top:10px;font-family:var(--serif);font-size:22px;line-height:1.2}
+.route span{font-size:13px;color:var(--ink-3)}
+
+/* stepper */
+.stepper{display:grid;grid-template-columns:290px 1fr;gap:28px;align-items:start}
+.tabs{display:flex;flex-direction:column;gap:8px;position:sticky;top:90px}
+.tab{display:flex;align-items:center;gap:12px;text-align:start;padding:12px 14px;border-radius:16px;border:1px solid var(--line);background:rgba(255,255,255,.5);transition:all .3s var(--ease)}
+.tab .tn{flex:0 0 30px;height:30px;border-radius:50%;background:rgba(29,42,36,.08);display:grid;place-items:center;font-size:13px;font-weight:700}
+.tab small{display:block;font-size:12px;color:var(--ink-3);line-height:1.3}.tab b{font-size:15px;font-weight:600;line-height:1.3}
+.tab:hover{border-color:var(--ink-3)}
+.tab[aria-selected=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.tab[aria-selected=true] .tn{background:var(--gold-2);color:#2a1c05}.tab[aria-selected=true] small{color:rgba(251,247,238,.7)}
+.panel{border:1px solid var(--line);border-radius:26px;background:rgba(255,255,255,.6);padding:34px;min-height:460px;animation:fadeup .5s var(--ease)}
+@keyframes fadeup{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.panel h3{font-size:clamp(30px,3.4vw,46px);line-height:1.15;margin:8px 0 6px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 18px}
+.chip{font-size:13px;font-weight:600;padding:4px 14px;border-radius:99px;background:rgba(14,122,95,.12);color:var(--emerald-d)}
+.chip.g{background:rgba(184,134,42,.16);color:#7a5710}
+.steps{list-style:none;counter-reset:s;display:grid;gap:10px;margin:14px 0 20px}
+.steps li{counter-increment:s;display:flex;gap:14px;align-items:flex-start;padding:14px 16px;border-radius:16px;background:var(--paper);border:1px solid var(--line)}
+.steps li::before{content:counter(s,arabic-indic);flex:0 0 30px;height:30px;border-radius:50%;background:var(--emerald);color:#fff;display:grid;place-items:center;font-weight:700;font-size:14px}
+.tips{border-radius:16px;background:rgba(184,134,42,.12);padding:14px 18px;color:#5b4210}
+.tips b{display:block;margin-bottom:4px}.tips ul{padding-inline-start:20px}
+.pn{display:flex;justify-content:space-between;margin-top:22px;gap:10px}
+.btn{padding:10px 22px;border-radius:99px;border:1px solid var(--ink);font-weight:600;font-size:14px;transition:all .3s}
+.btn:hover{background:var(--ink);color:var(--paper)}.btn.fill{background:var(--ink);color:var(--paper)}.btn.fill:hover{background:var(--emerald)}
+.btn[disabled]{opacity:.35;pointer-events:none}
+
+/* ihram */
+.toggle{display:inline-flex;border:1px solid var(--line);border-radius:99px;padding:4px;background:rgba(255,255,255,.6);margin-bottom:28px}
+.toggle button{padding:8px 24px;border-radius:99px;font-weight:600;font-size:14px}
+.toggle button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.figs{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+.fig{border:1px solid var(--line);border-radius:22px;background:rgba(255,255,255,.55);padding:14px;display:flex;flex-direction:column;gap:6px}
+.fig svg{width:100%;height:auto;border-radius:14px;background:linear-gradient(180deg,#EFE5CF,#F7F1E1)}
+.fig h3{font-size:22px;line-height:1.2}.fig p{font-size:14px;color:var(--ink-2);line-height:1.6}
+.fig .num{font-size:12px;font-weight:700;color:var(--gold)}
+.women{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.talb{margin-top:34px;border-radius:26px;padding:34px;background:linear-gradient(180deg,var(--panel-2),var(--panel));color:#F6EFD9;text-align:center}
+.talb p.big{font-family:var(--serif);font-size:clamp(24px,3.4vw,42px);line-height:1.6;margin:10px auto;max-width:900px;color:#F6EFD9}
+.talb .lab{color:rgba(246,239,217,.6)}
+.ban{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
+.ban div{padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.55);border:1px solid var(--line);font-size:14px;font-weight:500;line-height:1.5}
+
+/* diagrams */
+.diag{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.dcard{border-radius:26px;border:1px solid var(--line);background:rgba(255,255,255,.6);padding:24px;display:flex;flex-direction:column;gap:14px}
+.dcard.dk{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12)}
+.dcard h3{font-size:30px;line-height:1.2}
+.dcard svg{width:100%;height:auto;display:block}
+.ctr{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:14px 16px;border-radius:18px;background:rgba(29,42,36,.06)}
+.dk .ctr{background:rgba(255,255,255,.08)}
+.ctr .big{font-family:var(--serif);font-size:44px;line-height:1;min-width:56px;text-align:center}
+.ctr .dots{display:flex;gap:6px}.ctr .dots i{width:12px;height:12px;border-radius:50%;background:rgba(127,127,127,.35);transition:background .3s,transform .3s}
+.ctr .dots i.on{background:var(--gold-2);transform:scale(1.15)}
+.ctr .msg{flex:1 1 160px;font-size:14px;font-weight:600}
+.ctr .btn{border-color:currentColor}.ctr .btn:hover{background:var(--gold-2);color:#2a1c05;border-color:var(--gold-2)}
+.photo{display:none;border-radius:16px;overflow:hidden}.photo.ok{display:block}.photo img{width:100%;display:block}
+.tbl{width:100%;border-collapse:collapse;font-size:15px}
+.tbl th,.tbl td{padding:12px 14px;text-align:start;border-bottom:1px solid rgba(255,255,255,.14)}
+.tbl th{font-size:12px;font-weight:700;color:rgba(243,238,221,.6)}
+
+/* checklist + faq */
+.chk{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.chk .card h3{font-size:24px}
+.chk label{display:flex;align-items:flex-start;gap:10px;font-size:15px;cursor:pointer;line-height:1.5;padding:4px 0}
+.chk input{margin-top:5px;width:18px;height:18px;accent-color:var(--emerald)}
+.chk input:checked+span{text-decoration:line-through;color:var(--ink-3)}
+.prog{height:6px;border-radius:3px;background:rgba(29,42,36,.1);margin:16px 0 0;overflow:hidden}.prog i{display:block;height:100%;width:0;background:var(--emerald);transition:width .5s var(--ease)}
+details{border:1px solid var(--line);border-radius:18px;background:rgba(255,255,255,.55);padding:4px 20px;margin-bottom:10px}
+summary{cursor:pointer;font-weight:600;font-size:17px;padding:14px 0;list-style:none;display:flex;justify-content:space-between;gap:12px;align-items:center}
+summary::-webkit-details-marker{display:none}summary::after{content:"+";font-size:24px;color:var(--gold);transition:transform .3s}
+details[open] summary::after{transform:rotate(45deg)}
+details p{color:var(--ink-2);padding-bottom:16px;font-size:15.5px}
+footer{margin-top:90px;padding:34px 5vw 40px;background:var(--panel);color:rgba(243,238,221,.75);font-size:14px;line-height:1.9}
+footer a{border-bottom:1px solid rgba(243,238,221,.35)}footer b{color:#F3EEDD}
+.warn{border-radius:18px;background:rgba(243,238,221,.08);padding:16px 20px;margin-bottom:18px}
+
+/* ---------- RESPONSIVE ---------- */
+@media (max-width:1100px){.figs{grid-template-columns:repeat(3,1fr)}.chk{grid-template-columns:repeat(2,1fr)}.ban{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:900px){
+  .nav{padding:12px 16px}.links{display:none}
+  .hero{height:auto;min-height:100svh;display:flex;flex-direction:column;justify-content:flex-end}
+  .hero video{height:56svh;inset-block-end:auto;object-position:24% center}
+  .shade{background:linear-gradient(180deg,color-mix(in srgb,var(--bg) 70%,transparent) 0%,transparent 14%,transparent 36svh,var(--bg) 57svh,var(--bg) 100%)}
+  .copy{position:relative;inset:auto;max-width:none;padding:0 16px;margin-top:52svh}
+  .strip{position:relative;inset:auto;padding:22px 16px 20px}
+  .sec{padding:64px 16px 10px}
+  .head2,.grid3,.diag,.women,.stepper{grid-template-columns:1fr}.head2{gap:14px}
+  .tabs{position:static;flex-direction:row;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}
+  .tab{flex:0 0 auto;min-width:170px;scroll-snap-align:start}
+  .panel{padding:22px 18px;min-height:0}
+  .figs{grid-template-columns:repeat(2,1fr)}.chk{grid-template-columns:1fr}
+  footer{padding:28px 16px}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<nav class="nav" id="nav">
+  <a class="brand" href="#top" aria-label="دليل الحاج">
+    <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="3" y="3" width="24" height="24" rx="3" fill="#17120D"/><rect x="3" y="9" width="24" height="4" fill="#E2B85A"/><rect x="16" y="14" width="7" height="13" rx="1" fill="#B8862A"/></svg>
+    دليل الحاج
+  </a>
+  <div class="links"><a href="#manasik">المناسك</a><a href="#ihram">الإحرام</a><a href="#tawaf">الطواف والسعي</a><a href="#jamarat">الجمرات</a><a href="#faq">الأسئلة</a></div>
+  <a class="pill-dark" href="#manasik">ابدأ الدليل</a>
+</nav>
+
+<!-- ============ HERO ============ -->
+<header class="hero" id="top">
+  <video id="vid" src="hero.mp4" muted autoplay playsinline preload="auto" aria-hidden="true"></video>
+  <div class="shade"></div>
+  <div class="copy">
+    <div class="eyebrow rv" style="--d:0"><i></i>دليل مناسك الحج للمبتدئين</div>
+    <h1 class="rv" style="--d:1">حجّك بطمأنينة،<br><em>خطوة بخطوة</em></h1>
+    <p class="lede rv" style="--d:2">ضايع ولا تعرف من وين تبدأ؟ هنا الإحرام، التروية، عرفة، مزدلفة، الجمرات، الطواف والسعي، كلها بالترتيب وبرسومات واضحة.</p>
+    <div class="cta-row rv" style="--d:3">
+      <a class="cta" href="#manasik"><span class="ar">←</span>ابدأ من أول خطوة</a>
+      <a class="ulink" href="#ihram">كيف ألبس الإحرام؟</a>
+    </div>
+  </div>
+  <div class="strip rv" style="--d:5">
+    <button class="frost" id="replay" type="button">↻ أعد المقدمة</button>
+    <div class="scrollcue">اسحب للأسفل <i></i></div>
+  </div>
+  <button class="frost playpill" id="playpill" type="button">▶ شغّل المقدمة</button>
+</header>
+
+<main>
+<!-- ============ OVERVIEW ============ -->
+<section class="sec first" id="overview">
+  <div class="head2">
+    <div><div class="lab sr"><b>٠١</b> الصورة الكبيرة</div><h2 class="sr" style="--d:1">قبل أي شيء: اختر نوع نسكك.</h2></div>
+    <p class="sr" style="--d:2">الحج يمتد من ٨ إلى ١٣ ذي الحجة تقريباً، وأعماله موزعة على خمسة أماكن. اعرف نوع نسكك أول، لأن الإحرام والهدي يختلفان.</p>
+  </div>
+  <div class="grid3">
+    <div class="card sr"><span class="tag">الأكثر شيوعاً</span><h3>التمتع</h3><p>تُحرم بالعمرة وتؤديها (طواف وسعي وتقصير) ثم تتحلل. وفي يوم التروية تُحرم بالحج من مكانك. عليك هدي.</p></div>
+    <div class="card sr" style="--d:1"><span class="tag gold">الأخف</span><h3>الإفراد</h3><p>تُحرم بالحج وحده، ولا عمرة معه. لا يجب عليك هدي. تبقى محرماً حتى يوم النحر.</p></div>
+    <div class="card sr" style="--d:2"><span class="tag gold">إحرام واحد</span><h3>القِران</h3><p>تُحرم بالعمرة والحج معاً بإحرام واحد، وتبقى محرماً إلى يوم النحر. عليك هدي.</p></div>
+  </div>
+  <ol class="route sr" aria-label="مسار الحج">
+    <li><div class="n">١</div><b>مكة</b><span>الإحرام، والعمرة للمتمتع</span></li>
+    <li><div class="n">٢</div><b>منى</b><span>٨ ذو الحجة · التروية</span></li>
+    <li><div class="n">٣</div><b>عرفة</b><span>٩ ذو الحجة · ركن الحج</span></li>
+    <li><div class="n">٤</div><b>مزدلفة</b><span>ليلة العاشر · المبيت</span></li>
+    <li><div class="n">٥</div><b>منى</b><span>١٠–١٣ · الجمرات والمبيت</span></li>
+    <li><div class="n">٦</div><b>مكة</b><span>طواف الإفاضة والوداع</span></li>
+  </ol>
+</section>
+
+<!-- ============ STEPPER ============ -->
+<section class="sec" id="manasik">
+  <div class="head2">
+    <div><div class="lab sr"><b>٠٢</b> المناسك بالترتيب</div><h2 class="sr" style="--d:1">اضغط على مرحلتك الآن.</h2></div>
+    <p class="sr" style="--d:2">ثمان مراحل بالترتيب الزمني. كل مرحلة فيها: وش أسوي، وفين، وتنبيهات تهمك. تقدر تتنقل بالأسهم أيضاً.</p>
+  </div>
+  <div class="stepper sr">
+    <div class="tabs" id="tabs" role="tablist" aria-label="مراحل الحج"></div>
+    <article class="panel" id="panel" role="tabpanel" aria-live="polite"></article>
+  </div>
+</section>
+
+<!-- ============ IHRAM ============ -->
+<section class="sec" id="ihram">
+  <div class="head2">
+    <div><div class="lab sr"><b>٠٣</b> الإحرام</div><h2 class="sr" style="--d:1">كيف ألبس الإحرام؟</h2></div>
+    <p class="sr" style="--d:2">الإحرام هو نيّة الدخول في النسك، وليس مجرد ثوب. للرجال لباس مخصوص، وللنساء ثيابهن العادية الساترة.</p>
+  </div>
+  <div class="toggle sr" role="group" aria-label="اختر"><button type="button" id="tM" aria-pressed="true">رجال</button><button type="button" id="tW" aria-pressed="false">نساء</button></div>
+  <div id="men">
+    <div class="figs" id="figs"></div>
+  </div>
+  <div id="women" class="women" hidden>
+    <div class="card"><span class="tag">اللباس</span><h3>ثياب عادية ساترة</h3><p>لا يُشترط لون معيّن ولا لباس مخصوص. المهم أن يكون ساتراً وغير زينة ولا مطيّباً.</p></div>
+    <div class="card"><span class="tag">الوجه والكفان</span><h3>بلا نقاب ولا قفازين</h3><p>المحرمة لا تلبس النقاب ولا القفازين. وإذا مرّ بها رجال أجانب أسدلت غطاءها على وجهها.</p></div>
+    <div class="card"><span class="tag gold">إن أتاها الحيض</span><h3>تؤدي المناسك إلا الطواف</h3><p>تفعل بقية المناسك وتؤجل الطواف حتى تطهر. وتسأل مرشد حملتها أو أهل العلم عن حالتها.</p></div>
+  </div>
+
+  <div class="talb sr">
+    <div class="lab">التلبية — تقولها بعد النية وتكثر منها</div>
+    <p class="big">لبّيك اللهم لبّيك، لبّيك لا شريك لك لبّيك،<br>إنّ الحمد والنعمة لك والمُلك، لا شريك لك</p>
+    <div class="lab">الرجال يرفعون أصواتهم بها، والمرأة تُسمع نفسها فقط</div>
+  </div>
+
+  <h3 style="font-size:32px;margin:40px 0 4px" class="sr">محظورات الإحرام</h3>
+  <p class="sr" style="color:var(--ink-2)">بعد النية تلتزم بها حتى التحلل.</p>
+  <div class="ban sr">
+    <div>قص الشعر وتقليم الأظافر</div><div>الطيب والعطر (في البدن والثوب)</div><div>للرجل: تغطية الرأس ولبس المخيط</div><div>الصيد وقطع شجر الحرم</div>
+    <div>عقد النكاح والخِطبة</div><div>المباشرة الزوجية</div><div>الرفث والفسوق والجدال</div><div>للمرأة: النقاب والقفازان</div>
+  </div>
+</section>
+
+<!-- ============ TAWAF & SAI ============ -->
+<section class="sec" id="tawaf">
+  <div class="head2">
+    <div><div class="lab sr"><b>٠٤</b> الطواف والسعي</div><h2 class="sr" style="--d:1">سبعة أشواط، وسبعة أشواط.</h2></div>
+    <p class="sr" style="--d:2">الطواف حول الكعبة، والسعي بين الصفا والمروة. استخدم العدّاد لتتأكد من عدد الأشواط وأين أنت الآن.</p>
+  </div>
+  <div class="diag">
+    <div class="dcard sr">
+      <h3>الطواف حول الكعبة</h3>
+      <svg viewBox="0 0 360 300" role="img" aria-label="رسم الطواف حول الكعبة">
+        <defs><marker id="arr" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#B8862A"/></marker></defs>
+        <rect width="360" height="300" rx="18" fill="#F3EAD3"/>
+        <path d="M120 100 A60 52 0 0 1 240 100" fill="#EADFC3" stroke="#B8862A" stroke-width="2" stroke-dasharray="4 4" transform="translate(0,-6)"/>
+        <text x="180" y="62" text-anchor="middle" font-size="12" fill="#7a5710" font-family="IBM Plex Sans Arabic,sans-serif">الحِجر</text>
+        <rect x="140" y="100" width="80" height="80" fill="#17120D"/><rect x="140" y="118" width="80" height="8" fill="#E2B85A"/>
+        <text x="180" y="156" text-anchor="middle" font-size="15" fill="#E2B85A" font-family="Amiri,serif" font-weight="700">الكعبة</text>
+        <rect x="212" y="172" width="12" height="12" fill="#6b4a1e"/>
+        <path d="M268 250 L268 58 Q268 26 240 26 L120 26 Q92 26 92 58 L92 250 Q92 276 120 276 L240 276" fill="none" stroke="#B8862A" stroke-width="3" stroke-dasharray="7 6" marker-end="url(#arr)" transform="translate(0,2)"/>
+        <circle cx="268" cy="250" r="11" fill="#0E7A5F"/><text x="268" y="255" text-anchor="middle" font-size="13" fill="#fff" font-weight="700">ابدأ</text>
+        <text x="318" y="228" text-anchor="middle" font-size="12" fill="#3A4A42" font-family="IBM Plex Sans Arabic,sans-serif">الحجر الأسود</text>
+        <text x="180" y="294" text-anchor="middle" font-size="12" fill="#3A4A42" font-family="IBM Plex Sans Arabic,sans-serif">عكس عقارب الساعة، والكعبة عن يسارك</text>
+      </svg>
+      <div class="ctr" data-ctr="tawaf"></div>
+      <p style="font-size:14px;color:var(--ink-2)">تبدأ من محاذاة الحجر الأسود، وتنتهي إليه بعد سبعة أشواط. للرجال في طواف العمرة أو القدوم: الاضطباع (كشف الكتف الأيمن) والرَّمَل في الأشواط الثلاثة الأولى. ثم ركعتان خلف المقام إن تيسّر.</p>
+    </div>
+    <div class="dcard sr" style="--d:1">
+      <h3>السعي بين الصفا والمروة</h3>
+      <svg viewBox="0 0 360 300" role="img" aria-label="رسم السعي بين الصفا والمروة">
+        <defs><marker id="arr2" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#0E7A5F"/></marker></defs>
+        <rect width="360" height="300" rx="18" fill="#F3EAD3"/>
+        <path d="M14 200 Q46 120 78 200 Z" fill="#CDBE96"/><path d="M282 200 Q314 120 346 200 Z" fill="#CDBE96"/>
+        <text x="46" y="224" text-anchor="middle" font-size="15" font-weight="700" fill="#1D2A24" font-family="Amiri,serif">المروة</text>
+        <text x="314" y="224" text-anchor="middle" font-size="15" font-weight="700" fill="#1D2A24" font-family="Amiri,serif">الصفا</text>
+        <rect x="46" y="196" width="268" height="8" rx="4" fill="#8f8466"/>
+        <rect x="140" y="190" width="80" height="20" rx="4" fill="#0E7A5F" opacity=".85"/>
+        <text x="180" y="180" text-anchor="middle" font-size="12" fill="#0a5a46" font-weight="600" font-family="IBM Plex Sans Arabic,sans-serif">بين العلمين الأخضرين: يسعى الرجال سعياً شديداً</text>
+        <path d="M300 150 L60 150" stroke="#0E7A5F" stroke-width="3" fill="none" marker-end="url(#arr2)"/>
+        <path d="M60 126 L300 126" stroke="#B8862A" stroke-width="3" fill="none" stroke-dasharray="6 5" marker-end="url(#arr)"/>
+        <text x="180" y="116" text-anchor="middle" font-size="12" fill="#7a5710" font-family="IBM Plex Sans Arabic,sans-serif">الإياب = شوط آخر</text>
+        <text x="180" y="142" text-anchor="middle" font-size="12" fill="#0a5a46" font-family="IBM Plex Sans Arabic,sans-serif">الذهاب من الصفا إلى المروة = شوط</text>
+        <text x="180" y="270" text-anchor="middle" font-size="13" fill="#3A4A42" font-family="IBM Plex Sans Arabic,sans-serif">تبدأ بالصفا، وتنتهي بالمروة في الشوط السابع</text>
+      </svg>
+      <div class="ctr" data-ctr="sai"></div>
+      <p style="font-size:14px;color:var(--ink-2)">يبدأ من الصفا ويختم بالمروة، فالشوط السابع ينتهي عند المروة. من أحدث بين الأشواط فلا بأس أن يكمل، ويُستحب الوضوء.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ JAMARAT ============ -->
+<section class="sec dark" id="jamarat">
+  <div class="head2">
+    <div><div class="lab sr"><b>٠٥</b> الجمرات في منى</div><h2 class="sr" style="--d:1">سبع حصيات لكل جمرة.</h2></div>
+    <p class="sr" style="--d:2">رمي الجمرات من واجبات الحج. يوم النحر ترمي جمرة واحدة، وفي أيام التشريق ترمي الثلاث بالترتيب بعد الزوال.</p>
+  </div>
+  <div class="diag">
+    <div class="dcard dk sr">
+      <h3>ترتيب الجمرات</h3>
+      <div class="photo" id="jphoto"><img src="images/jamarat.jpg" alt="صورة منشأة الجمرات في منى" onload="this.parentNode.classList.add('ok')" onerror="this.remove()"></div>
+      <svg viewBox="0 0 400 270" role="img" aria-label="رسم ترتيب الجمرات الثلاث">
+        <defs><marker id="arr3" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#E2B85A"/></marker></defs>
+        <rect width="400" height="270" rx="18" fill="#1b3128"/>
+        <rect x="0" y="206" width="400" height="64" fill="#26382f"/>
+        <g font-family="Amiri,serif" font-weight="700" text-anchor="middle">
+          <g><ellipse cx="86" cy="204" rx="56" ry="14" fill="#3a4d42"/><rect x="74" y="78" width="24" height="126" rx="10" fill="#d9ceb3"/><circle cx="86" cy="62" r="18" fill="#E2B85A"/><text x="86" y="68" font-size="20" fill="#2a1c05">٣</text><text x="86" y="238" font-size="16" fill="#F3EEDD">جمرة العقبة</text></g>
+          <g><ellipse cx="200" cy="204" rx="56" ry="14" fill="#3a4d42"/><rect x="190" y="98" width="20" height="106" rx="9" fill="#d9ceb3"/><circle cx="200" cy="82" r="18" fill="#E2B85A"/><text x="200" y="88" font-size="20" fill="#2a1c05">٢</text><text x="200" y="238" font-size="16" fill="#F3EEDD">الجمرة الوسطى</text></g>
+          <g><ellipse cx="314" cy="204" rx="56" ry="14" fill="#3a4d42"/><rect x="304" y="118" width="20" height="86" rx="9" fill="#d9ceb3"/><circle cx="314" cy="102" r="18" fill="#E2B85A"/><text x="314" y="108" font-size="20" fill="#2a1c05">١</text><text x="314" y="238" font-size="16" fill="#F3EEDD">الجمرة الصغرى</text></g>
+        </g>
+        <path d="M300 34 L110 34" stroke="#E2B85A" stroke-width="2.5" fill="none" stroke-dasharray="6 5" marker-end="url(#arr3)"/>
+        <text x="200" y="26" text-anchor="middle" font-size="12" fill="#E2B85A" font-family="IBM Plex Sans Arabic,sans-serif">اتجاه الرمي في أيام التشريق</text>
+        <text x="52" y="262" text-anchor="middle" font-size="11" fill="#F3EEDD" opacity=".75" font-family="IBM Plex Sans Arabic,sans-serif">نحو مكة المكرمة</text>
+        <text x="344" y="262" text-anchor="middle" font-size="11" fill="#F3EEDD" opacity=".75" font-family="IBM Plex Sans Arabic,sans-serif">نحو مسجد الخيف</text>
+      </svg>
+      <p style="font-size:13px;opacity:.7">رسم توضيحي مبسّط وليس بمقياس حقيقي. لوضع صورة حقيقية: احفظ صورة باسم <b>jamarat.jpg</b> داخل مجلد images وستظهر هنا تلقائياً.</p>
+      <div class="ctr" data-ctr="pebble"></div>
+    </div>
+    <div class="dcard dk sr" style="--d:1">
+      <h3>متى أرمي؟</h3>
+      <table class="tbl">
+        <thead><tr><th>اليوم</th><th>الجمرات</th><th>الحصيات</th></tr></thead>
+        <tbody>
+          <tr><td>١٠ ذو الحجة (النحر)</td><td>جمرة العقبة فقط</td><td>٧</td></tr>
+          <tr><td>١١ (التشريق)</td><td>الصغرى ثم الوسطى ثم العقبة، بعد الزوال</td><td>٢١</td></tr>
+          <tr><td>١٢ (التشريق)</td><td>الثلاث بنفس الترتيب</td><td>٢١</td></tr>
+          <tr><td>١٣ (لمن تأخر)</td><td>الثلاث بنفس الترتيب</td><td>٢١</td></tr>
+        </tbody>
+      </table>
+      <p>المجموع ٤٩ حصاة لمن تعجّل بعد رمي ١٢، و٧٠ لمن تأخر إلى ١٣. خذ زيادة احتياطاً.</p>
+      <div class="warn"><b>تنبيهات عملية</b><ul style="padding-inline-start:20px;margin-top:6px"><li>الحصى صغيرة بحجم حبة الحمص تقريباً. لا ترمِ بالنعال أو بأحجار كبيرة.</li><li>كبّر مع كل حصاة، وارمِ بيدك بهدوء بدون تدافع.</li><li>الأقرب أن تتجنب أوقات الذروة وتتبع جدول حملتك وتعليمات الجهات المنظمة.</li><li>من عجز (مريض أو كبير سن) جاز له التوكيل بعد أن يرمي الوكيل عن نفسه.</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CHECKLIST ============ -->
+<section class="sec" id="bag">
+  <div class="head2">
+    <div><div class="lab sr"><b>٠٦</b> حقيبتك</div><h2 class="sr" style="--d:1">لا تنسَ هذي.</h2></div>
+    <p class="sr" style="--d:2">علّم على ما جهّزته. يُحفظ تقدمك في متصفحك على هذا الجهاز.</p>
+  </div>
+  <div class="chk sr" id="chk"></div>
+  <div class="prog sr"><i id="prog"></i></div>
+</section>
+
+<!-- ============ FAQ ============ -->
+<section class="sec" id="faq">
+  <div class="head2">
+    <div><div class="lab sr"><b>٠٧</b> أسئلة شائعة</div><h2 class="sr" style="--d:1">أسئلة كل حاج جديد.</h2></div>
+    <p class="sr" style="--d:2">إجابات مختصرة. وفي الحالات الخاصة اسأل أهل العلم أو مرشد حملتك.</p>
+  </div>
+  <div class="sr" id="faqList"></div>
+</section>
+</main>
+
+<footer>
+  <div class="warn"><b>تنبيه مهم:</b> هذا الدليل للتوعية العامة بترتيب المناسك، ولا يغني عن سؤال أهل العلم الموثوقين ولا عن تعليمات وزارة الحج والعمرة ومرشد حملتك. بعض التفاصيل تختلف بحسب المذهب والحالة، وقد ذكرنا ما عليه الجمهور. تأكد من حصولك على التصريح الرسمي للحج.</div>
+  <div><b>المصادر المرجعية لتسلسل المناسك:</b>
+    <a href="https://saudipedia.com/%D8%A7%D9%84%D8%AD%D8%AC" target="_blank" rel="noopener">موسوعة السعودية: الحج</a> ·
+    <a href="https://www.aljazeera.net/encyclopedia/2026/5/26/تسلسل-زماني-ومكاني-لأعمال-الحج" target="_blank" rel="noopener">الجزيرة: تسلسل أعمال الحج</a> ·
+    <a href="https://slaati.com/2025/06/04/p2695239.html" target="_blank" rel="noopener">إنفوجرافيك «رحلة الحج» من وزارة الحج والعمرة</a>
+  </div>
+  <div style="margin-top:10px;opacity:.7">تقبّل الله منا ومنكم. الرسومات تعليمية مبسّطة.</div>
+</footer>
+
+<script>
+(function(){
+"use strict";
+/* ========= CONFIG: change these to match your video =========
+   REVEAL_AT = second when the page UI starts to appear (video is 10 s) */
+const REVEAL_AT = 3.5;
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const AR=new Intl.NumberFormat('ar-EG');
+const num=n=>AR.format(n);
+
+/* ========= STAGES ========= */
+const STAGES=[
+ {t:'الإحرام',s:'من الميقات',when:'قبل البدء',where:'الميقات (أو مكان إقامتك يوم التروية للمتمتع)',
+  steps:['اغتسل ونظّف جسدك، وقصّ الأظافر والشارب قبل النية إن احتجت.','البس ثياب الإحرام: للرجال إزار ورداء أبيضان، وللنساء ثيابهن العادية الساترة.','صلِّ الفريضة إن حان وقتها.','انوِ النسك بقلبك وقل: «لبّيك عمرة» (تمتع)، أو «لبّيك حجاً» (إفراد)، أو «لبّيك عمرة وحجاً» (قِران).','ابدأ بالتلبية وأكثر منها.'],
+  tips:['الطيب في البدن قبل النية جائز، ولا يوضع على ثوب الإحرام.','إن كنت في الطائرة فاستعد قبل الميقات وانوِ عند محاذاته، ولا تؤخر النية عنه.','لا تؤخر الإحرام عن الميقات وأنت تنوي النسك.']},
+ {t:'العمرة (للمتمتع)',s:'طواف وسعي وتقصير',when:'بعد الوصول إلى مكة',where:'المسجد الحرام',
+  steps:['ادخل المسجد الحرام واقطع التلبية عند البدء بالطواف.','طُف حول الكعبة سبعة أشواط بدءاً من الحجر الأسود، والكعبة عن يسارك.','صلِّ ركعتين خلف المقام إن تيسّر، واشرب من زمزم.','اسعَ بين الصفا والمروة سبعة أشواط، تبدأ بالصفا وتنتهي بالمروة.','قصّر شعرك (أو احلقه)، وبهذا تحللت من عمرتك.'],
+  tips:['الرجال: اضطباع ورمل في الأشواط الثلاثة الأولى فقط، ثم يغطون الكتف عند الصلاة.','إن قرب الحج فالتقصير للمتمتع أفضل ليبقى شعر للحلق في الحج.','القارن والمفرد يفعلان طواف القدوم، والسعي إن أرادا تقديمه.'],
+  link:'tawaf'},
+ {t:'يوم التروية',s:'٨ ذو الحجة · منى',when:'٨ ذو الحجة',where:'منى',
+  steps:['أحرم بالحج من مكان إقامتك في مكة (للمتمتع)، وقل «لبّيك حجاً».','اتجه إلى منى قبل الظهر.','صلِّ بها الظهر والعصر والمغرب والعشاء والفجر، كل صلاة في وقتها، والرباعية ركعتان بلا جمع.','أكثر من الذكر والتلبية والدعاء حتى فجر التاسع.'],
+  tips:['استعد لرحلة عرفة غداً: ماء، وراحة، وتجهيز الأغراض.','الزم مخيم حملتك ولا تتجول وحدك في المساء.']},
+ {t:'يوم عرفة',s:'٩ ذو الحجة · الركن الأعظم',when:'٩ ذو الحجة',where:'عرفة',
+  steps:['بعد شروق الشمس اتجه إلى عرفة.','صلِّ الظهر والعصر جمع تقديم وقصراً (ركعتين لكل صلاة).','تفرغ للذكر والدعاء مستقبل القبلة، وارفع يديك بالدعاء.','استمر إلى غروب الشمس، ولا تغادر عرفة قبل الغروب.'],
+  tips:['الوقوف بعرفة ركن، ومن فاته فاته الحج، فاحرص على أن تكون داخل حدودها.','حدود عرفة معلّمة بلوحات، وبطن عُرنة ليس من عرفة.','اكثر من شرب الماء واستعمل المظلة، فهو جائز.'],
+  dua:'«لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير»'},
+ {t:'مزدلفة',s:'ليلة العاشر',when:'بعد غروب شمس عرفة',where:'مزدلفة',
+  steps:['ادفع من عرفة بعد الغروب بسكينة وهدوء.','عند وصولك صلِّ المغرب ثلاثاً والعشاء ركعتين جمعاً.','بِت في مزدلفة حتى الفجر.','صلِّ الفجر، ثم اذكر الله ودعاه حتى يُسفر الصبح.','التقط الحصى (٧ على الأقل ليوم النحر)، وانطلق إلى منى قبل شروق الشمس.'],
+  tips:['الضعفة والنساء يجوز لهم الدفع بعد منتصف الليل.','يمكن التقاط الحصى من مزدلفة أو من منى.','خذ حصى صغيرة بحجم حبة الحمص تقريباً.']},
+ {t:'يوم النحر',s:'١٠ ذو الحجة · أكبر الأيام',when:'١٠ ذو الحجة',where:'منى ثم مكة',
+  steps:['ارمِ جمرة العقبة الكبرى بسبع حصيات متتابعات، مكبّراً مع كل حصاة.','انحر هديك (للمتمتع والقارن) أو وكّل جهة موثوقة.','احلق رأسك أو قصّره. الحلق أفضل للرجال، وتقصّر المرأة بقدر أنملة.','هنا حصل التحلل الأول: تلبس ثيابك وتحل لك المحظورات عدا النساء.','اذهب إلى مكة لطواف الإفاضة (وهو ركن)، ثم السعي للمتمتع. وبهذا التحلل الثاني.','ارجع إلى منى للمبيت.'],
+  tips:['الترتيب بين هذه الأعمال سنّة، ويجوز التقديم والتأخير بينها.','طواف الإفاضة يمكن تأجيله إلى ما بعد أيام التشريق، لكن لا تتجاوز آخر ذي الحجة.'],
+  link:'tawaf'},
+ {t:'أيام التشريق',s:'١١–١٣ ذو الحجة · منى',when:'١١ و١٢ و١٣',where:'منى',
+  steps:['بِت في منى ليلتي ١١ و١٢ (وليلة ١٣ لمن تأخر).','بعد الزوال ارمِ الجمرات الثلاث: الصغرى ثم الوسطى ثم الكبرى، بسبع حصيات لكل واحدة.','ادعُ بعد الأولى والثانية مستقبل القبلة، ولا تقف للدعاء بعد الكبرى.','من تعجّل فرمى يوم ١٢ وخرج من منى قبل غروب الشمس فلا إثم عليه. ومن غربت عليه وهو في منى بات ورمى ١٣.'],
+  tips:['من تأخر إلى ١٣ فهو أفضل وأتم.','اختر وقتاً أقل زحاماً واتبع إرشادات الجهات المنظمة.'],
+  link:'jamarat'},
+ {t:'طواف الوداع',s:'آخر عهدك بالبيت',when:'قبل مغادرة مكة',where:'المسجد الحرام',
+  steps:['إذا انتهيت من كل شيء وأردت السفر، طُف بالبيت سبعة أشواط.','لا سعي بعد طواف الوداع.','اجعله آخر عملك قبل مغادرة مكة، ولا تُطل البقاء بعده.'],
+  tips:['يسقط عن الحائض والنفساء.','زيارة المسجد النبوي ليست من أعمال الحج، لكنها مستحبة.','تقبّل الله حجك وجعله مبروراً.']}
+];
+const tabs=$('#tabs'),panel=$('#panel');let cur=0;
+tabs.innerHTML=STAGES.map((s,i)=>`<button class="tab" role="tab" type="button" data-i="${i}" id="tab${i}" aria-selected="${i===0}"><span class="tn">${num(i+1)}</span><span><b>${s.t}</b><small>${s.s}</small></span></button>`).join('');
+function show(i,focus,user){
+  cur=Math.max(0,Math.min(STAGES.length-1,i));const s=STAGES[cur];
+  $$('.tab',tabs).forEach((b,k)=>b.setAttribute('aria-selected',k===cur));
+  panel.setAttribute('aria-labelledby','tab'+cur);
+  panel.innerHTML=`<div class="lab">المرحلة ${num(cur+1)} من ${num(STAGES.length)}</div><h3>${s.t}</h3>
+  <div class="chips"><span class="chip">${s.when}</span><span class="chip g">${s.where}</span></div>
+  <ol class="steps">${s.steps.map(x=>`<li>${x}</li>`).join('')}</ol>
+  ${s.dua?`<p style="font-family:var(--serif);font-size:24px;margin:6px 0 16px;color:var(--emerald-d)">${s.dua}</p>`:''}
+  <div class="tips"><b>تنبيهات</b><ul>${s.tips.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+  <div class="pn"><button class="btn" type="button" data-nav="-1" ${cur===0?'disabled':''}>→ السابق</button>
+  ${s.link?`<a class="btn" href="#${s.link}">شاهد الرسم التوضيحي</a>`:''}
+  <button class="btn fill" type="button" data-nav="1" ${cur===STAGES.length-1?'disabled':''}>التالي ←</button></div>`;
+  panel.style.animation='none';void panel.offsetWidth;panel.style.animation='';
+  if(focus)$('#tab'+cur).focus();
+  if(user){const t=$('#tab'+cur);if(t&&tabs.scrollWidth>tabs.clientWidth)t.scrollIntoView({inline:'center',block:'nearest'})}
+}
+tabs.addEventListener('click',e=>{const b=e.target.closest('.tab');if(b)show(+b.dataset.i,false,true)});
+tabs.addEventListener('keydown',e=>{
+  if(e.key==='ArrowDown'||e.key==='ArrowLeft'){e.preventDefault();show(cur+1,true,true)}
+  if(e.key==='ArrowUp'||e.key==='ArrowRight'){e.preventDefault();show(cur-1,true,true)}});
+panel.addEventListener('click',e=>{const b=e.target.closest('[data-nav]');if(b){show(cur+(+b.dataset.nav),false,true);$('#manasik .stepper').scrollIntoView({behavior:'smooth',block:'start'})}});
+show(0);
+
+/* ========= IHRAM FIGURES (original illustrations) ========= */
+function man(k){
+  const skin='#D9B08C',ln='#CBBF9F';
+  let s=`<svg viewBox="0 0 160 220" role="img" aria-hidden="true"><circle cx="80" cy="112" r="94" fill="#fff" opacity=".45"/>`;
+  if(k===1){
+    s+=`<rect x="44" y="14" width="72" height="12" rx="6" fill="#8d8d86"/><rect x="74" y="24" width="12" height="14" fill="#8d8d86"/>`;
+    for(let i=0;i<9;i++){const x=48+i*8.5;s+=`<path d="M${x} ${46+(i%3)*8} q-3 8 0 12 q3 -4 0 -12" fill="#6FA8C9" opacity=".9"/><path d="M${x+3} ${96+(i%4)*10} q-3 8 0 12 q3 -4 0 -12" fill="#6FA8C9" opacity=".8"/>`}
+    s+=`<circle cx="60" cy="168" r="14" fill="#fff" stroke="#bcd" /><circle cx="86" cy="178" r="10" fill="#fff" stroke="#bcd"/><circle cx="106" cy="162" r="8" fill="#fff" stroke="#bcd"/><circle cx="76" cy="150" r="6" fill="#fff" stroke="#bcd"/></svg>`;return s}
+  s+=`<rect x="62" y="160" width="14" height="46" rx="6" fill="${skin}"/><rect x="84" y="160" width="14" height="46" rx="6" fill="${skin}"/>`;
+  s+=`<ellipse cx="69" cy="208" rx="12" ry="5" fill="${skin}"/><ellipse cx="91" cy="208" rx="12" ry="5" fill="${skin}"/>`;
+  if(k>=4)s+=`<rect x="56" y="206" width="27" height="6" rx="3" fill="#8B5E3C"/><rect x="77" y="206" width="27" height="6" rx="3" fill="#8B5E3C"/><path d="M62 206 L69 197 L76 206 M84 206 L91 197 L98 206" stroke="#8B5E3C" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
+  s+=`<path d="M52 62 L36 122" stroke="${skin}" stroke-width="13" stroke-linecap="round"/><path d="M108 62 L124 122" stroke="${skin}" stroke-width="13" stroke-linecap="round"/>`;
+  s+=`<path d="M50 60 Q80 48 110 60 L112 126 L48 126 Z" fill="${skin}"/><rect x="73" y="42" width="14" height="14" fill="${skin}"/><circle cx="80" cy="30" r="16" fill="${skin}"/><path d="M64 26 Q80 8 96 26 Q80 17 64 26Z" fill="#2B2118"/>`;
+  s+=`<path d="M47 120 L113 120 L120 178 Q80 190 40 178 Z" fill="#fff" stroke="${ln}" stroke-width="1.4"/><path d="M64 124 L59 180 M80 124 L80 186 M97 124 L102 180" stroke="${ln}" stroke-width="1" fill="none"/><rect x="47" y="117" width="66" height="8" rx="3" fill="#E2B85A"/>`;
+  if(k===3||k===4)s+=`<path d="M45 62 Q80 44 115 62 L121 132 Q80 146 39 132 Z" fill="#fff" stroke="${ln}" stroke-width="1.4"/><path d="M62 70 L58 134 M80 62 L80 140 M98 70 L102 134" stroke="${ln}" stroke-width="1" fill="none"/>`;
+  if(k===5)s+=`<path d="M112 56 Q100 50 94 54 L58 100 L46 126 Q80 144 121 132 Z" fill="#fff" stroke="${ln}" stroke-width="1.4"/><path d="M96 62 L112 132 M80 86 L96 138" stroke="${ln}" stroke-width="1" fill="none"/>`;
+  if(k===4)s+=`<g><rect x="96" y="2" width="58" height="26" rx="13" fill="#0E7A5F"/><path d="M104 28 l-6 8 l12 -4z" fill="#0E7A5F"/><text x="125" y="20" text-anchor="middle" font-size="12" font-weight="700" fill="#fff" font-family="IBM Plex Sans Arabic,sans-serif">لبّيك</text></g>`;
+  return s+`</svg>`;
+}
+const FIGS=[
+ [1,'اغتسل ونظّف','الغسل سنّة قبل الإحرام. قصّ الأظافر وأزل الشعر اللازم الآن، فلن يجوز بعد النية.'],
+ [2,'الإزار','لفّه حول الوسط من السرّة إلى ما تحت الركبتين. وثبّته بحزام أو مشبك، فلا بأس بذلك.'],
+ [3,'الرداء','ضعه على الكتفين ليغطي الجزء العلوي من الجسم. ولا يُشترط لبسه بطريقة معيّنة خارج الطواف.'],
+ [4,'النعلان والنية','البس نعلين لا يغطيان الكعبين، ثم انوِ النسك بقلبك وقل «لبّيك…» وابدأ التلبية.'],
+ [5,'الاضطباع (للطواف)','أخرج الرداء من تحت الإبط الأيمن وضعه على الكتف الأيسر. في الطواف فقط، ثم غطِّ كتفيك للصلاة.']
+];
+$('#figs').innerHTML=FIGS.map((f,i)=>`<div class="fig sr" style="--d:${i}"><div class="num">الخطوة ${num(i+1)}</div>${man(f[0])}<h3>${f[1]}</h3><p>${f[2]}</p></div>`).join('');
+const tM=$('#tM'),tW=$('#tW');
+function who(m){tM.setAttribute('aria-pressed',m);tW.setAttribute('aria-pressed',!m);$('#men').hidden=!m;$('#women').hidden=m}
+tM.onclick=()=>who(true);tW.onclick=()=>who(false);
+
+/* ========= COUNTERS ========= */
+const CTR={
+ tawaf:{max:7,unit:'شوط',msg:n=>n===0?'ابدأ من محاذاة الحجر الأسود':n<7?`أتممت ${num(n)}، تبقّى ${num(7-n)}`:'أتممت سبعة أشواط، تقبل الله',btn:'تم شوط'},
+ sai:{max:7,unit:'شوط',msg:n=>n===0?'ابدأ من الصفا':n<7?`أنت الآن عند ${n%2?'المروة':'الصفا'} · ${num(n)} من ٧`:'انتهيت عند المروة، تقبل الله',btn:'تم شوط'},
+ pebble:{max:7,unit:'حصاة',msg:n=>n===0?'استعد: كبّر مع كل حصاة':n<7?`رميت ${num(n)}، قل «الله أكبر»`:'أتممت السبع، انتقل للجمرة التالية',btn:'رميت حصاة'}
+};
+$$('.ctr').forEach(el=>{
+  const c=CTR[el.dataset.ctr];let n=0;
+  el.innerHTML=`<div class="big" aria-live="polite">${num(0)}</div><div class="dots">${Array.from({length:c.max},()=>'<i></i>').join('')}</div><div class="msg"></div><button type="button" class="btn" data-a="add">${c.btn}</button><button type="button" class="btn" data-a="rst" aria-label="إعادة العدّ">↺</button>`;
+  const big=$('.big',el),dots=$$('.dots i',el),msg=$('.msg',el),add=$('[data-a=add]',el);
+  const draw=()=>{big.textContent=num(n);dots.forEach((d,i)=>d.classList.toggle('on',i<n));msg.textContent=c.msg(n);add.disabled=n>=c.max;add.style.opacity=n>=c.max?.4:1};
+  el.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;if(b.dataset.a==='add'&&n<c.max)n++;if(b.dataset.a==='rst')n=0;draw()});
+  draw();
+});
+
+/* ========= CHECKLIST ========= */
+const BAG=[
+ ['الوثائق',['تصريح الحج الرسمي','الجواز أو الهوية','بطاقة الحملة وأرقام التواصل','نسخ ورقية وصور على الجوال']],
+ ['الإحرام',['إحرامان للرجال (إزار ورداء)','حزام أو مشابك للإزار','نعلان مريحان','ثياب ساترة مريحة للنساء']],
+ ['الصحة',['أدويتك الخاصة مع وصفتها','مرطّب وواقٍ من الشمس','مظلة','كمامات ومعقّم']],
+ ['أغراض متفرقة',['قنينة ماء قابلة للتعبئة','شاحن متنقل','حقيبة صغيرة خفيفة','مصحف صغير أو أذكار']]
+];
+let saved={};try{saved=JSON.parse(localStorage.getItem('hajj-bag')||'{}')}catch(e){}
+$('#chk').innerHTML=BAG.map((g,gi)=>`<div class="card"><h3>${g[0]}</h3>${g[1].map((x,i)=>`<label><input type="checkbox" data-k="${gi}-${i}" ${saved[gi+'-'+i]?'checked':''}><span>${x}</span></label>`).join('')}</div>`).join('');
+function prog(){const all=$$('#chk input');const d=all.filter(i=>i.checked).length;$('#prog').style.width=(d/all.length*100)+'%'}
+$('#chk').addEventListener('change',e=>{const i=e.target;saved[i.dataset.k]=i.checked;try{localStorage.setItem('hajj-bag',JSON.stringify(saved))}catch(x){}prog()});
+prog();
+
+/* ========= FAQ ========= */
+const FAQ=[
+ ['ما الفرق بين الركن والواجب؟','أركان الحج عند الجمهور أربعة: الإحرام، والوقوف بعرفة، وطواف الإفاضة، والسعي. لا يصح الحج بدون أحدها. أما الواجبات (كالإحرام من الميقات، والمبيت بمزدلفة ومنى، ورمي الجمرات، والحلق أو التقصير، وطواف الوداع) فمن تركها لزمه فدية وحجه صحيح.'],
+ ['هل أستحم وأنا محرم؟','نعم، يجوز الاغتسال والاستحمام. تجنب الصابون المعطّر ومعطّرات الجسم، ولا تُزل الشعر بقصد قصّه.'],
+ ['ماذا أفعل إن ضعت عن مجموعتي؟','حافظ على هدوئك وتوجه لأقرب رجل أمن أو مركز إرشاد، واحتفظ ببطاقة حملتك وبرقم مسؤولها معك دائماً. ولا تغادر موقعاً إلا بتنسيق.'],
+ ['هل يجوز حمل المظلة؟','نعم، يجوز الاستظلال بالمظلة. المحظور على الرجل هو تغطية الرأس بما يلامسه كالطاقية والعمامة.'],
+ ['هل يجوز تغيير ثوب الإحرام؟','نعم، يجوز لك تغيير الإزار والرداء أو غسلهما ما دامت الصفة نفسها (غير مخيطة للرجال وغير مطيّبة).'],
+ ['هل يمكن أن يرمي غيري عني الجمرات؟','يجوز لمن عجز عجزاً حقيقياً (مرض أو كبر سن) أن يوكّل، بشرط أن يكون الوكيل قد رمى عن نفسه أولاً.'],
+ ['أي الأيام أحتاج فيها إلى أن أكون أكثر استعداداً؟','يوم عرفة (للوقوف حتى الغروب)، ويوم النحر لأنه فيه أكبر عدد من الأعمال في اليوم نفسه. جهّز الماء والراحة والحصى مسبقاً.']
+];
+$('#faqList').innerHTML=FAQ.map(q=>`<details><summary>${q[0]}</summary><p>${q[1]}</p></details>`).join('');
+
+/* ========= SCROLL REVEAL + NAV ========= */
+if('IntersectionObserver' in window){
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
+  $$('.sr').forEach(x=>io.observe(x));
+}else $$('.sr').forEach(x=>x.classList.add('in'));
+const nav=$('#nav');
+const onScroll=()=>nav.classList.toggle('solid',scrollY>innerHeight*.6);
+addEventListener('scroll',onScroll,{passive:true});onScroll();
+
+/* ========= HERO VIDEO ========= */
+const hero=$('#top'),vid=$('#vid'),pill=$('#playpill');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+if(reduce)document.documentElement.classList.add('rm');
+let started=false,revealed=false;
+function sampleBg(){
+  try{
+    const c=document.createElement('canvas');c.width=c.height=1;const x=c.getContext('2d',{willReadFrequently:true});
+    const w=vid.videoWidth,h=vid.videoHeight;if(!w)return;
+    x.drawImage(vid,w*.94,h*.12,w*.04,h*.04,0,0,1,1);
+    const [r,g,b]=x.getImageData(0,0,1,1).data;
+    document.documentElement.style.setProperty('--bg',`rgb(${r},${g},${b})`);
+  }catch(e){/* file:// blocks pixel reads: CSS fallback is used */}
+}
+function reveal(){if(revealed)return;revealed=true;hero.classList.add('is-revealed');nav.classList.add('on')}
+function start(){
+  if(started)return;started=true;vid.muted=true;
+  const p=vid.play();if(p&&p.catch)p.catch(()=>pill.classList.add('show'));
+}
+vid.addEventListener('loadeddata',()=>{sampleBg();start()});
+vid.addEventListener('timeupdate',()=>{if(vid.currentTime>=REVEAL_AT)reveal()});
+vid.addEventListener('ended',reveal);
+vid.addEventListener('error',reveal);
+setTimeout(()=>{if(!revealed)reveal()},12000);
+pill.addEventListener('click',()=>{pill.classList.remove('show');vid.muted=true;vid.play().catch(reveal)});
+$('#replay').addEventListener('click',()=>{
+  revealed=false;hero.classList.remove('is-revealed');
+  scrollTo({top:0});vid.currentTime=0;vid.muted=true;vid.play().catch(()=>pill.classList.add('show'));
+});
+if(reduce){
+  const jump=()=>{try{vid.pause();vid.currentTime=Math.max(0,(vid.duration||1)-.05)}catch(e){}reveal()};
+  if(vid.readyState>=1)jump();else vid.addEventListener('loadedmetadata',jump,{once:true});
+}
+if(vid.readyState>=2){sampleBg();start()}
+})();
+</script>
+</body>
+</html>
