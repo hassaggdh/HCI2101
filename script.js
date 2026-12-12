@@ -32,6 +32,17 @@ const db = getFirestore(firebaseApp);
 let currentUser = null;
 "use strict";
 const STORE_KEY = "pro_arabic_notes_v1";
+function storeKey() {
+  return STORE_KEY + "_" + (currentUser ? currentUser.uid : "guest");
+}
+function setSaveState(text) {
+  const el = document.getElementById("saveState");
+  if (el) el.textContent = text;
+}
+function stampOf(st) {
+  if (!st || !Array.isArray(st.subjects) || !st.subjects.length) return 0;
+  return st.savedAt || Math.max(...st.subjects.map((x) => x.updated || 0));
+}
 const colors = [
   "#d8b36b",
   "#8aa7ff",
@@ -164,7 +175,7 @@ function defaultState() {
 }
 function loadState() {
   try {
-    const saved = JSON.parse(localStorage.getItem(STORE_KEY));
+    const saved = JSON.parse(localStorage.getItem(storeKey()));
     return saved && Array.isArray(saved.subjects) && saved.subjects.length
       ? saved
       : defaultState();
@@ -173,10 +184,15 @@ function loadState() {
   }
 }
 function persist() {
-  localStorage.setItem(STORE_KEY, JSON.stringify(state));
-  saveUserNote();
-
-  $("#saveState").textContent = "تم الحفظ الآن";
+  state.savedAt = Date.now();
+  try {
+    localStorage.setItem(storeKey(), JSON.stringify(state));
+  } catch (error) {
+    setSaveState("تعذر الحفظ المحلي (المساحة ممتلئة)");
+    return;
+  }
+  setSaveState(currentUser ? "جارٍ المزامنة…" : "تم الحفظ محلياً");
+  scheduleCloudSave();
   toast.classList.add("show");
   window.setTimeout(() => toast.classList.remove("show"), 1200);
 }
@@ -284,15 +300,21 @@ function command(name, value = null) {
   updateToolState();
 }
 function updateToolState() {
-  document
-    .querySelectorAll("[data-cmd]")
-    .forEach((btn) =>
-      btn.classList.toggle(
-        "active",
-        document.queryCommandState(btn.dataset.cmd),
-      ),
-    );
+  document.querySelectorAll("[data-cmd]").forEach((btn) => {
+    let on = false;
+    try {
+      on = document.queryCommandState(btn.dataset.cmd);
+    } catch (error) {}
+    btn.classList.toggle("active", on);
+  });
+  const block = (document.queryCommandValue("formatBlock") || "")
+    .toLowerCase()
+    .replace(/[<>]/g, "");
+  $("#format").value = ["h1", "h2", "blockquote"].includes(block) ? block : "p";
 }
+document.addEventListener("selectionchange", () => {
+  if (isSelectionInsideEditor()) updateToolState();
+});
 
 function placeCaretAtEnd(element) {
   element.focus();
@@ -464,9 +486,10 @@ document
 $("#format").addEventListener("change", (event) =>
   command("formatBlock", event.target.value),
 );
-$("#fontSize").addEventListener("change", (event) =>
-  command("fontSize", event.target.value),
-);
+$("#fontSize").addEventListener("change", (event) => {
+  if (event.target.value) command("fontSize", event.target.value);
+  event.target.value = "";
+});
 document.querySelectorAll("[data-template]").forEach((btn) =>
   btn.addEventListener("click", () => {
     editor.focus();
@@ -491,75 +514,134 @@ $("#exportBtn").addEventListener("click", () => {
   link.click();
   URL.revokeObjectURL(link.href);
 });
-window.addEventListener("beforeunload", syncActive);
+window.addEventListener("beforeunload", () => {
+  if (!currentUser) return;
+  syncActive();
+  try {
+    localStorage.setItem(storeKey(), JSON.stringify(state));
+  } catch (error) {}
+});
 renderAll();
-persist();
+
 const authBox = document.getElementById("authBox");
 const appBox = document.getElementById("appBox");
 const emailInput = document.getElementById("emailInput");
 const passwordInput = document.getElementById("passwordInput");
 const authMessage = document.getElementById("authMessage");
+const loginBtn = document.getElementById("loginBtn");
+const registerBtn = document.getElementById("registerBtn");
 
-document.getElementById("registerBtn").addEventListener("click", async () => {
+function authError(code) {
+  const map = {
+    "auth/invalid-email": "صيغة البريد الإلكتروني غير صحيحة",
+    "auth/missing-password": "اكتب كلمة المرور",
+    "auth/weak-password": "كلمة المرور ضعيفة (6 أحرف على الأقل)",
+    "auth/email-already-in-use": "هذا البريد مسجل من قبل، سجّل الدخول بدلاً من ذلك",
+    "auth/invalid-credential": "البريد أو كلمة المرور غير صحيحة",
+    "auth/user-not-found": "لا يوجد حساب بهذا البريد",
+    "auth/wrong-password": "كلمة المرور غير صحيحة",
+    "auth/too-many-requests": "محاولات كثيرة، حاول لاحقاً",
+    "auth/network-request-failed": "تعذر الاتصال بالإنترنت",
+  };
+  return map[code] || "حدث خطأ غير متوقع، حاول مرة أخرى";
+}
+async function runAuth(action) {
   authMessage.textContent = "";
-
-  try {
-    await createUserWithEmailAndPassword(
-      auth,
-      emailInput.value,
-      passwordInput.value
-    );
-  } catch (error) {
-    authMessage.textContent = "تعذر إنشاء الحساب: " + error.message;
+  const email = emailInput.value.trim();
+  const password = passwordInput.value;
+  if (!email || !password) {
+    authMessage.textContent = "اكتب البريد الإلكتروني وكلمة المرور";
+    return;
   }
+  loginBtn.disabled = registerBtn.disabled = true;
+  try {
+    await action(auth, email, password);
+  } catch (error) {
+    authMessage.textContent = authError(error.code);
+  } finally {
+    loginBtn.disabled = registerBtn.disabled = false;
+  }
+}
+registerBtn.addEventListener("click", () => runAuth(createUserWithEmailAndPassword));
+loginBtn.addEventListener("click", () => runAuth(signInWithEmailAndPassword));
+passwordInput.addEventListener("keydown", (event) => {
+  if (event.key === "Enter") loginBtn.click();
+});
+document.getElementById("signOutBtn").addEventListener("click", async () => {
+  clearTimeout(saveTimer);
+  syncActive();
+  persist();
+  await saveUserNote();
+  signOut(auth);
 });
 
-document.getElementById("loginBtn").addEventListener("click", async () => {
-  authMessage.textContent = "";
-
-  try {
-    await signInWithEmailAndPassword(
-      auth,
-      emailInput.value,
-      passwordInput.value
-    );
-  } catch (error) {
-    authMessage.textContent = "تعذر تسجيل الدخول: " + error.message;
-  }
-});
-
+let cloudTimer = null;
+function scheduleCloudSave() {
+  if (!currentUser) return;
+  clearTimeout(cloudTimer);
+  cloudTimer = window.setTimeout(saveUserNote, 1500);
+}
 async function saveUserNote() {
   if (!currentUser) return;
-
-  syncActive();
-
-  await setDoc(doc(db, "notes", currentUser.uid), {
-    state: state,
-    updatedAt: new Date()
-  });
-}
-async function loadUserNote() {
-  if (!currentUser) return;
-
-  const snap = await getDoc(doc(db, "notes", currentUser.uid));
-
-  if (snap.exists() && snap.data().state) {
-    state = snap.data().state;
-    activeId = state.activeId || state.subjects[0]?.id;
-    renderAll();
+  const uid = currentUser.uid;
+  const payload = JSON.stringify(state);
+  if (payload.length > 900000) {
+    setSaveState("محفوظ محلياً فقط: الحجم كبير للمزامنة (صور/صوت)");
+    return;
   }
+  try {
+    await setDoc(doc(db, "notes", uid), {
+      state: JSON.parse(payload),
+      updatedAt: new Date(),
+    });
+    if (currentUser && currentUser.uid === uid) setSaveState("تمت المزامنة ✓");
+  } catch (error) {
+    console.error(error);
+    setSaveState("تعذرت المزامنة، محفوظ محلياً");
+  }
+}
+async function loadUserNote(user) {
+  currentUser = user;
+  let local = null;
+  try {
+    local = JSON.parse(localStorage.getItem(storeKey()));
+  } catch (error) {}
+  let cloud = null;
+  try {
+    const snap = await getDoc(doc(db, "notes", user.uid));
+    if (snap.exists() && snap.data().state) cloud = snap.data().state;
+  } catch (error) {
+    console.error(error);
+    setSaveState("تعذر الاتصال بالسحابة، يعمل محلياً");
+  }
+  if (!stampOf(local) && !stampOf(cloud)) {
+    // أول حساب على هذا المتصفح يرث ملاحظات النسخة القديمة (قبل تسجيل الدخول)
+    try {
+      if (!localStorage.getItem("pro_arabic_notes_migrated")) {
+        const legacy = JSON.parse(localStorage.getItem(STORE_KEY));
+        if (stampOf(legacy)) local = legacy;
+        localStorage.setItem("pro_arabic_notes_migrated", user.uid);
+      }
+    } catch (error) {}
+  }
+  const best = stampOf(cloud) > stampOf(local) ? cloud : local || cloud;
+  state = stampOf(best) ? best : defaultState();
+  activeId = state.activeId || state.subjects[0].id;
+  renderAll();
+  if (best === local || !stampOf(best)) persist();
+  else setSaveState("تمت المزامنة ✓");
 }
 onAuthStateChanged(auth, async (user) => {
   if (user) {
-    currentUser = user;
-
     authBox.style.display = "none";
     appBox.style.display = "block";
-
-    await loadUserNote(); // 🔥 مهم
+    await loadUserNote(user);
   } else {
     currentUser = null;
-
+    state = defaultState();
+    activeId = state.activeId;
+    renderAll();
+    passwordInput.value = "";
     authBox.style.display = "grid";
     appBox.style.display = "none";
   }

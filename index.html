@@ -4,6 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>مذكرتي - مذكرة المواد</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🌙%3C/text%3E%3C/svg%3E" />
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
@@ -40,9 +41,10 @@
         </div>
         <div class="top-actions">
           <div class="sync">
-            <strong>FIREBASE</strong><span id="saveState">محفوظ محلياً</span
+            <strong>FIREBASE</strong><span id="saveState">جاهز</span
             ><span class="dot"></span>
           </div>
+          <button class="gold-btn" id="signOutBtn" title="تسجيل الخروج">خروج</button>
           <button
             class="burger"
             id="toggleInspector"
@@ -93,7 +95,7 @@
               <option value="blockquote">اقتباس</option>
             </select>
             <select id="fontSize">
-              <option value="3">حجم الخط</option>
+              <option value="" selected disabled>حجم الخط</option>
               <option value="2">صغير</option>
               <option value="3">متوسط</option>
               <option value="5">كبير</option>
@@ -140,8 +142,7 @@
           <div class="card">
             <h3>معلومة</h3>
             <p style="color: var(--muted); line-height: 1.8; margin: 0">
-              كل شيء يُحفظ تلقائياً داخل المتصفح. التصميم جاهز للتطوير وربطه
-              لاحقاً بقاعدة بيانات.
+              تُحفظ مذكرتك تلقائياً في المتصفح، وتُزامَن مع حسابك على Firebase لتفتحها من أي جهاز.
             </p>
           </div>
         </section>
