@@ -951,6 +951,12 @@ if (window.ResizeObserver)
     paperEl.style.setProperty("--pg", (paperEl.offsetWidth * 1.4142).toFixed(1) + "px");
     placeOverlay();
   }).observe(paperEl);
+editor.addEventListener("paste", handleEditorPaste);
+editor.addEventListener("drop", handleEditorDrop);
+editor.addEventListener("dragover", (event) => {
+  const types = event.dataTransfer && event.dataTransfer.types;
+  if (types && Array.from(types).includes("Files")) event.preventDefault();
+});
 window.addEventListener("beforeunload", () => {
   if (!currentUser) return;
   syncActive();
