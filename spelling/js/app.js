@@ -65,7 +65,31 @@ const TTS = {
       this.voices.find(x => x.lang.toLowerCase().startsWith('en'));
     return pref;
   },
+  clip: null, token: 0, good: {},
+  urls(w) {
+    const g = c => `https://ssl.gstatic.com/dictionary/static/sounds/20200429/${w}--_${c}_1.mp3`;
+    const uk = store.get('accent', 'en-US') === 'en-GB';
+    const l = uk ? [g('gb'), g('us')] : [g('us'), g('gb'), `https://commons.wikimedia.org/wiki/Special:FilePath/En-us-${w}.ogg`];
+    const hit = this.good[w + (uk ? '|uk' : '|us')];
+    return hit ? [hit, ...l.filter(x => x !== hit)] : l;
+  },
   say(text) {
+    const my = ++this.token; const w = text.toLowerCase();
+    try { this.clip && this.clip.pause(); speechSynthesis.cancel(); } catch { }
+    if (!/^[a-z]+$/.test(w)) return this.speak(text);
+    const list = this.urls(w), key = w + (store.get('accent', 'en-US') === 'en-GB' ? '|uk' : '|us');
+    const next = i => {
+      if (my !== this.token) return;
+      if (i >= list.length) return this.speak(text);
+      const a = new Audio(); a.preload = 'auto'; this.clip = a;
+      a.onerror = () => next(i + 1);
+      a.onplaying = () => { this.good[key] = list[i]; };
+      a.src = list[i];
+      a.play().catch(e => { if (e && e.name === 'NotAllowedError') this.speak(text); else next(i + 1); });
+    };
+    next(0);
+  },
+  speak(text) {
     if (!this.ok) { toast('Sound is not supported in this browser'); return; }
     try {
       speechSynthesis.cancel();
