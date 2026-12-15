@@ -2,7 +2,7 @@
   --bg:#1e1e1e; --panel:#2a2a2a; --panel2:#333; --line:#3d3d3d;
   --lav:#c4a8f8; --lav-ink:#1c1530; --lav-soft:#3d2f63; --text:#ecebf1; --muted:#9a98a6;
   --green:#5fd38d; --blue:#6aa6f0; --pink:#e0708f; --red:#ff6b81;
-  --radius:16px;
+  --radius:16px; --ease:cubic-bezier(.22,1,.36,1);
 }
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--text);font-family:'DM Sans','Roboto',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
@@ -27,7 +27,7 @@ h1.title{font-size:34px;line-height:1.15;margin:0 0 6px;color:var(--lav);font-we
 
 /* home cards */
 .cards{display:flex;flex-direction:column;gap:14px}
-.card{display:flex;align-items:center;gap:16px;width:100%;text-align:left;border:0;background:var(--lav);color:var(--lav-ink);border-radius:var(--radius);padding:16px 18px;transition:transform .15s,box-shadow .15s;text-decoration:none}
+.card{display:flex;align-items:center;gap:16px;width:100%;text-align:left;border:0;background:var(--lav);color:var(--lav-ink);border-radius:var(--radius);padding:16px 18px;transition:transform .2s var(--ease),box-shadow .2s var(--ease);text-decoration:none}
 .card:hover{transform:translateY(-2px);box-shadow:0 8px 24px #c4a8f833}
 .card:focus-visible,.part-head:focus-visible,.step:focus-visible,.btn:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .card .ico{flex:none;width:46px;height:46px;border-radius:12px;background:#fff;display:grid;place-items:center;color:var(--lav-ink)}
@@ -47,11 +47,13 @@ h1.title{font-size:34px;line-height:1.15;margin:0 0 6px;color:var(--lav);font-we
 .dots i{width:9px;height:9px;border-radius:50%;background:#7d68b3;opacity:.55}
 .dots i.on{opacity:1;background:var(--lav-ink)}
 .part-head .words{display:block;margin-top:4px;font-size:12px;color:var(--lav-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.part-head .chev{transition:transform .2s;flex:none}
+.part-head .chev{transition:transform .32s var(--ease);flex:none}
 .part.open .chev{transform:rotate(180deg)}
 .part.open .words{white-space:normal}
-.steps{display:none;background:var(--panel);padding:12px 14px 16px}
-.part.open .steps{display:block}
+.steps{display:grid;grid-template-rows:0fr;background:var(--panel);transition:grid-template-rows .32s var(--ease)}
+.part.open .steps{grid-template-rows:1fr}
+.steps-in{overflow:hidden;min-height:0;padding:0 14px;visibility:hidden;opacity:0;transition:opacity .2s var(--ease),padding .32s var(--ease),visibility 0s .32s}
+.part.open .steps-in{padding:12px 14px 16px;visibility:visible;opacity:1;transition:opacity .3s .06s var(--ease),padding .32s var(--ease),visibility 0s}
 .steps .hint{margin:2px 4px 10px;font-size:12px;color:var(--muted)}
 .step{display:flex;align-items:center;gap:12px;width:100%;margin-top:8px;padding:10px 14px;border-radius:12px;background:var(--panel2);border:1px solid var(--c);text-align:left;text-decoration:none;color:var(--text)}
 .step:hover{background:#3b3b3b}
@@ -136,3 +138,28 @@ select{margin:12px 0;background:#3a3350;color:var(--lav);border:1px solid var(--
 #toast.show{opacity:1;transform:translate(-50%,0)}
 @media (max-width:560px){.practice{padding:12px 14px}.prog b{font-size:20px}.strip{font-size:13px}h1.title{font-size:28px}.card h3{font-size:17px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ---- smart-animate style motion: short ease-out, matching layers glide ---- */
+@keyframes enter{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes wordIn{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:scale(.94) translateY(8px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+#app>main{animation:enter .34s var(--ease) both}
+.card{animation:enter .42s var(--ease) both;animation-delay:calc(var(--i,0)*55ms)}
+.part{animation:enter .3s var(--ease) both;animation-delay:calc(min(var(--i,0),8)*30ms)}
+.word,.listenbtn{animation:wordIn .32s var(--ease) both}
+.results .big{animation:pop .45s var(--ease) both}
+.results li{animation:enter .35s var(--ease) both}
+.scrim{animation:fade .2s ease-out both}
+.modal{animation:pop .3s var(--ease) both}
+.strip span{transition:color .25s var(--ease),font-size .25s var(--ease)}
+.track i{transition:width .45s var(--ease)}
+.tr-main,.alts{animation:fade .3s ease-out both}
+.card,.btn,.step,.tool,.chip,.iconbtn,.part-head,.listenbtn,.spk{transition:transform .18s var(--ease),background-color .18s ease,border-color .18s ease,box-shadow .2s var(--ease),filter .18s ease;-webkit-tap-highlight-color:transparent}
+.card:active,.btn:active,.step:active,.tool:active,.chip:active,.listenbtn:active,.spk:active{transform:scale(.96)}
+.iconbtn:active{transform:scale(.88)}
+.part-head:active{transform:scale(.985)}
+.step:hover,.tool:hover{transform:translateY(-1px)}
+.step:active,.tool:active{transform:scale(.97)}
+#answer{transition:border-color .2s ease,background-color .25s ease,transform .2s var(--ease)}
+#answer.ok{transform:scale(1.03)}

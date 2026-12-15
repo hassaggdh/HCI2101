@@ -202,7 +202,7 @@ function viewHome() {
   const missed = SETS.missed.words().length;
   app.innerHTML = `<main class="wrap center"><p class="brand">Spell</p><h1 class="title">Spelling sets</h1>
     <p class="sub">Pick a set. Each part is ten words, practised three ways.</p>
-    <div class="cards">${SET_ORDER.map(id => { const s = SETS[id]; return `<a class="card" href="#/set/${id}">
+    <div class="cards">${SET_ORDER.map((id, n) => { const s = SETS[id]; return `<a class="card" style="--i:${n}" href="#/set/${id}">
       <span class="ico">${ICON[s.icon]}</span><span class="txt"><h3>${s.title}${id === 'missed' && missed ? `<span class="badge">${missed}</span>` : ''}</h3><p>${s.desc}</p></span><span class="chev">${ICON.chev}</span></a>`; }).join('')}</div></main>`;
   window.scrollTo(0, 0);
 }
@@ -228,11 +228,11 @@ function viewParts(setId, openIdx) {
   }
   const list = parts.length ? parts.map((p, i) => {
     const pr = prog[i + 1] || [null, null, null]; const num = i + 1;
-    return `<section class="part${openIdx === num ? ' open' : ''}" id="part-${num}">
+    return `<section class="part${openIdx === num ? ' open' : ''}" id="part-${num}" style="--i:${i}">
       <button class="part-head" aria-expanded="${openIdx === num}" data-i="${num}"><span class="main"><b>Part ${num}</b><span class="dots" aria-label="${pr.filter(x => x != null).length} of 3 steps done">${pr.map(x => `<i class="${x != null ? 'on' : ''}"></i>`).join('')}</span>
       <span class="words">${p.map(esc).join(' · ')}</span></span><span class="chev">${ICON.down}</span></button>
-      <div class="steps"><p class="hint">Do these in order — 1, then 2, then 3.</p>
-      ${STEPS.map(s => `<a class="step ${s.cls}${pr[s.n - 1] != null ? ' done' : ''}" href="#/practice/${setId}/${num}/${s.n}"><span class="n">${pr[s.n - 1] != null ? ICON.check : s.n}</span><span class="si">${ICON[s.icon]}</span><span class="st"><small>STEP ${s.n}</small><span>${s.name}</span></span>${pr[s.n - 1] != null ? `<span class="score">${pr[s.n - 1]}/${p.length}</span>` : ''}<span>${ICON.chev}</span></a>`).join('')}</div></section>`;
+      <div class="steps"><div class="steps-in"><p class="hint">Do these in order — 1, then 2, then 3.</p>
+      ${STEPS.map(s => `<a class="step ${s.cls}${pr[s.n - 1] != null ? ' done' : ''}" href="#/practice/${setId}/${num}/${s.n}"><span class="n">${pr[s.n - 1] != null ? ICON.check : s.n}</span><span class="si">${ICON[s.icon]}</span><span class="st"><small>STEP ${s.n}</small><span>${s.name}</span></span>${pr[s.n - 1] != null ? `<span class="score">${pr[s.n - 1]}/${p.length}</span>` : ''}<span>${ICON.chev}</span></a>`).join('')}</div></div></section>`;
   }).join('') : `<div class="empty">${setId === 'missed' ? 'No misspelled words yet.<br>Words you get wrong in any test will show up here.' : setId === 'custom' ? 'Your list is empty. Add some words above and press Save.' : 'Nothing here.'}</div>`;
   app.innerHTML = `<main class="wrap"><div class="bar"><a class="iconbtn" href="#/" aria-label="Back">${ICON.back}</a><span class="crumb">${set.title}</span></div>
     <h1 class="title">Select a part<br>to begin</h1><p class="sub">${set.intro}</p>${custom}<div class="parts">${list}</div></main>`;
