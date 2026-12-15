@@ -54,6 +54,32 @@ function markDone(setId, part, step, score) {
 function addMissed(w) { const m = store.get('missed', {}); m[w] = (m[w] || 0) + 1; store.set('missed', m); }
 function removeMissed(w) { const m = store.get('missed', {}); if (w in m) { delete m[w]; store.set('missed', m); } }
 
+/* ---------- success chime (synthesised, ascending three-note sparkle) ---------- */
+const FX = {
+  ctx: null,
+  success() {
+    if (!store.get('chime', true)) return;
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+      const c = this.ctx = this.ctx || new AC();
+      if (c.state === 'suspended') c.resume();
+      const t0 = c.currentTime + 0.02;
+      const master = c.createGain(); master.gain.value = 0.28; master.connect(c.destination);
+      [[784, 0], [1046.5, 0.09], [1318.5, 0.18], [1568, 0.27]].forEach(([f, dt], i, a) => {
+        const last = i === a.length - 1, len = last ? 0.9 : 0.35;
+        [[1, 1], [2, 0.25], [3, 0.08]].forEach(([mul, amp]) => {
+          const o = c.createOscillator(), g = c.createGain();
+          o.type = 'sine'; o.frequency.value = f * mul;
+          g.gain.setValueAtTime(0.0001, t0 + dt);
+          g.gain.exponentialRampToValueAtTime(amp, t0 + dt + 0.012);
+          g.gain.exponentialRampToValueAtTime(0.0001, t0 + dt + len);
+          o.connect(g); g.connect(master); o.start(t0 + dt); o.stop(t0 + dt + len + 0.05);
+        });
+      });
+    } catch { }
+  }
+};
+
 /* ---------- speech ---------- */
 const TTS = {
   ok: 'speechSynthesis' in window, voices: [],
@@ -251,6 +277,7 @@ function viewPractice(setId, part, step) {
   app.innerHTML = `<main class="practice"><div class="bar"><a class="iconbtn" href="${backHref}" aria-label="Back to parts">${ICON.back}</a>
     <span class="crumb"><small>${esc(set.title)} · Part ${part} · </small>${stepInfo.name}</span><span class="spacer"></span>
     <button class="chip" id="accent" title="Accent">${store.get('accent', 'en-US') === 'en-US' ? 'US' : 'UK'}</button>
+    <button class="chip" id="chime" aria-pressed="${store.get('chime', true)}" title="Success chime when you spell a word right">Chime</button>
     <button class="chip" id="auto" aria-pressed="${auto()}" title="Play the word automatically">Auto sound</button></div>
     <div class="prog"><b id="count"></b><div class="track"><i id="bar"></i></div></div><div class="strip" id="strip"></div>
     <div class="stage"><div id="display"></div><div class="reveal" id="reveal"></div>
@@ -262,6 +289,7 @@ function viewPractice(setId, part, step) {
   $('#trname').textContent = LANGS[store.get('lang', 'ar')];
   $('#accent').onclick = e => { const a = store.get('accent', 'en-US') === 'en-US' ? 'en-GB' : 'en-US'; store.set('accent', a); e.currentTarget.textContent = a === 'en-US' ? 'US' : 'UK'; TTS.say(cur()); input.focus(); };
   $('#auto').onclick = e => { const v = !auto(); store.set('auto', v); e.currentTarget.setAttribute('aria-pressed', v); input.focus(); };
+  $('#chime').onclick = e => { const v = !store.get('chime', true); store.set('chime', v); e.currentTarget.setAttribute('aria-pressed', v); if (v) FX.success(); input.focus(); };
   $('#bsp').onclick = () => { TTS.say(cur()); input.focus(); };
   $('#btr').onclick = () => { openTranslation(cur(), step === 3); setTimeout(() => $('#trname').textContent = LANGS[store.get('lang', 'ar')], 0); };
 
@@ -297,10 +325,10 @@ function viewPractice(setId, part, step) {
     const v = input.value.trim().toLowerCase(); if (!v) return;
     const w = cur();
     if (v === w.toLowerCase()) {
-      st.locked = true; input.className = 'ok'; input.value = w;
+      st.locked = true; input.className = 'ok'; input.value = w; FX.success();
       if (!st.missed.has(st.i)) { st.firstTry++; if (setId === 'missed') removeMissed(w); }
       clearTimeout(st.memTimer);
-      setTimeout(() => { st.i++; st.i >= n ? finish() : show(); }, 550);
+      setTimeout(() => { st.i++; st.i >= n ? finish() : show(); }, 750);
     } else {
       st.missed.add(st.i); addMissed(w);
       input.className = ''; void input.offsetWidth; input.className = 'bad'; input.value = '';
