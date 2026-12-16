@@ -99,7 +99,7 @@ const TTS = {
     const list = this.english(); if (!list.length) return null;
     const saved = store.get('voice.' + store.get('accent', 'en-US'), '');
     const s = list.find(x => x.name === saved); if (s) return s;
-    const rank = x => { const n = x.name; return /natural|neural|online/i.test(n) ? 0 : /^google/i.test(n) ? 1 : /samantha|aria|jenny|daniel|serena|karen|premium|enhanced/i.test(n) ? 2 : 3; };
+    const rank = x => { const n = x.name; return /\bmark\b/i.test(n) ? -1 : /natural|neural|online/i.test(n) ? 0 : /^google/i.test(n) ? 1 : /samantha|aria|jenny|daniel|serena|karen|premium|enhanced/i.test(n) ? 2 : 3; };
     return [...list].sort((p, q) => rank(p) - rank(q))[0];
   },
   cycle() {
