@@ -24,6 +24,7 @@ const ICON = {
   plus: '<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M13 7h-2v4H7v2h4v4h2v-4h4v-2h-4zm-1-5C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2m0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8"/></svg>',
   pen: '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75z"/></svg>',
   cards: '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M18 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2M6 4h5v8l-2.5-1.5L6 12z"/></svg>',
+  quote: '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H8l-5 4V6a2 2 0 0 1 1-2m3 5v2h10V9zm0 4v2h7v-2z"/></svg>',
   ear: '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1a9 9 0 0 0-9 9v7c0 1.66 1.34 3 3 3h3v-8H5v-2c0-3.87 3.13-7 7-7s7 3.13 7 7v2h-4v8h3c1.66 0 3-1.34 3-3v-7a9 9 0 0 0-9-9"/></svg>',
   vol: '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02M14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77"/></svg>',
   volbig: '<svg width="52" height="52" viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02M14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77"/></svg>',
@@ -46,9 +47,12 @@ const STEPS = [
   { n: 2, name: 'Memorise & Spell', cls: 's2', icon: 'cards' },
   { n: 3, name: 'Listen & Spell', cls: 's3', icon: 'ear' }
 ];
+const STEP4 = { n: 4, name: 'Use in Sentences', cls: 's4', icon: 'quote' };
+const sentencesFor = (setId, part) => (window.SENT && window.SENT[setId] && window.SENT[setId][part - 1]) || null;
+const stepsFor = (setId, part) => sentencesFor(setId, part) ? [...STEPS, STEP4] : STEPS;
 const progress = () => store.get('progress', {});
 function markDone(setId, part, step, score) {
-  const p = progress(); p[setId] = p[setId] || {}; const a = p[setId][part] || [null, null, null];
+  const p = progress(); p[setId] = p[setId] || {}; const a = p[setId][part] || [null, null, null]; while (a.length < step) a.push(null);
   a[step - 1] = Math.max(score, a[step - 1] ?? -1); p[setId][part] = a; store.set('progress', p);
 }
 function addMissed(w) { const m = store.get('missed', {}); m[w] = (m[w] || 0) + 1; store.set('missed', m); }
@@ -115,13 +119,13 @@ const TTS = {
     };
     next(0);
   },
-  speak(text) {
+  speak(text, cb) {
     if (!this.ok) { toast('Sound is not supported in this browser'); return; }
     try {
       speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(text);
       const v = this.pick(); if (v) u.voice = v;
-      u.lang = store.get('accent', 'en-US'); u.rate = 0.85;
+      u.lang = store.get('accent', 'en-US'); u.rate = 0.85; if (cb) { u.onend = cb; }
       u.onerror = e => { if (e.error && !/interrupted|canceled/.test(e.error)) toast('Sound is blocked here (' + e.error + '). Open the site in its own browser tab.'); };
       speechSynthesis.speak(u);
       if (!this.voices.length) setTimeout(() => { this.load(); if (!this.voices.length) toast('No speech voices found in this browser or view.'); }, 1200);
@@ -227,12 +231,12 @@ function viewParts(setId, openIdx) {
       <button class="btn ghost" id="cclear">Clear</button><span class="muted" id="ccount">${words.length} words</span></div></section>`;
   }
   const list = parts.length ? parts.map((p, i) => {
-    const pr = prog[i + 1] || [null, null, null]; const num = i + 1;
+    const pr = prog[i + 1] || [null, null, null]; const num = i + 1; const steps = stepsFor(setId, num);
     return `<section class="part${openIdx === num ? ' open' : ''}" id="part-${num}" style="--i:${i}">
-      <button class="part-head" aria-expanded="${openIdx === num}" data-i="${num}"><span class="main"><b>Part ${num}</b><span class="dots" aria-label="${pr.filter(x => x != null).length} of 3 steps done">${pr.map(x => `<i class="${x != null ? 'on' : ''}"></i>`).join('')}</span>
+      <button class="part-head" aria-expanded="${openIdx === num}" data-i="${num}"><span class="main"><b>Part ${num}</b><span class="dots" aria-label="${pr.filter(x => x != null).length} of ${steps.length} steps done">${steps.map(x => `<i class="${pr[x.n - 1] != null ? 'on' : ''}"></i>`).join('')}</span>
       <span class="words">${p.map(esc).join(' · ')}</span></span><span class="chev">${ICON.down}</span></button>
-      <div class="steps"><div class="steps-in"><p class="hint">Do these in order — 1, then 2, then 3.</p>
-      ${STEPS.map(s => `<a class="step ${s.cls}${pr[s.n - 1] != null ? ' done' : ''}" href="#/practice/${setId}/${num}/${s.n}"><span class="n">${pr[s.n - 1] != null ? ICON.check : s.n}</span><span class="si">${ICON[s.icon]}</span><span class="st"><small>STEP ${s.n}</small><span>${s.name}</span></span>${pr[s.n - 1] != null ? `<span class="score">${pr[s.n - 1]}/${p.length}</span>` : ''}<span>${ICON.chev}</span></a>`).join('')}</div></div></section>`;
+      <div class="steps"><div class="steps-in"><p class="hint">Do these in order — ${steps.map(x => x.n).join(', then ')}.</p>
+      ${steps.map(s => `<a class="step ${s.cls}${pr[s.n - 1] != null ? ' done' : ''}" href="#/practice/${setId}/${num}/${s.n}"><span class="n">${pr[s.n - 1] != null ? ICON.check : s.n}</span><span class="si">${ICON[s.icon]}</span><span class="st"><small>STEP ${s.n}</small><span>${s.name}</span></span>${pr[s.n - 1] != null && s.n <= 3 ? `<span class="score">${pr[s.n - 1]}/${p.length}</span>` : ''}<span>${ICON.chev}</span></a>`).join('')}</div></div></section>`;
   }).join('') : `<div class="empty">${setId === 'missed' ? 'No misspelled words yet.<br>Words you get wrong in any test will show up here.' : setId === 'custom' ? 'Your list is empty. Add some words above and press Save.' : 'Nothing here.'}</div>`;
   app.innerHTML = `<main class="wrap"><div class="bar"><a class="iconbtn" href="#/" aria-label="Back">${ICON.back}</a><span class="crumb">${set.title}</span></div>
     <h1 class="title">Select a part<br>to begin</h1><p class="sub">${set.intro}</p>${custom}<div class="parts">${list}</div></main>`;
@@ -265,10 +269,11 @@ function bindCustom() {
 /* ---------- practice ---------- */
 let cleanup = null;
 function viewPractice(setId, part, step) {
-  const set = SETS[setId], stepInfo = STEPS[step - 1];
+  const set = SETS[setId], stepInfo = stepsFor(setId, part)[step - 1];
   const words = set && chunk(set.words(), 10)[part - 1];
   if (!words || !stepInfo) return nav('#/set/' + (set ? setId : ''));
   document.title = `${set.title} · Part ${part} · ${stepInfo.name}`;
+  if (step === 4) return viewSentences(setId, part, words);
   const st = { i: 0, firstTry: 0, missed: new Set(), locked: false, memTimer: null };
   const backHref = '#/set/' + setId + '/' + part;
   const auto = () => store.get('auto', true);
@@ -345,12 +350,13 @@ function viewPractice(setId, part, step) {
     clearTimeout(st.memTimer);
     markDone(setId, part, step, st.firstTry);
     const missedWords = [...st.missed].map(k => words[k]);
-    const nextHref = step < 3 ? `#/practice/${setId}/${part}/${step + 1}` : backHref;
+    const hasNext = step < stepsFor(setId, part).length;
+    const nextHref = hasNext ? `#/practice/${setId}/${part}/${step + 1}` : backHref;
     const perfect = st.firstTry === n;
     app.innerHTML = `<main class="practice"><div class="bar"><a class="iconbtn" href="${backHref}" aria-label="Back to parts">${ICON.back}</a><span class="crumb"><small>${esc(set.title)} · Part ${part} · </small>${stepInfo.name}</span></div>
       <div class="stage"><div class="results"><p class="sub" style="margin:0">${perfect ? 'Perfect — every word first try' : 'Step complete'}</p><div class="big">${st.firstTry}/${n}</div>
       ${missedWords.length ? `<p class="muted">Words to watch (saved to “Your Misspelled Words”)</p><ul>${missedWords.map(w => `<li><b>${esc(w)}</b><button class="iconbtn" data-say="${esc(w)}" aria-label="Pronounce ${esc(w)}">${ICON.vol}</button></li>`).join('')}</ul>` : ''}
-      <div class="row"><a class="btn" id="next" href="${nextHref}">${step < 3 ? 'Next: ' + STEPS[step].name : 'Back to parts'}</a><a class="btn ghost" href="#/practice/${setId}/${part}/${step}" id="again">Try again</a></div></div></div></main>`;
+      <div class="row"><a class="btn" id="next" href="${nextHref}">${hasNext ? 'Next: ' + stepsFor(setId, part)[step].name : 'Back to parts'}</a><a class="btn ghost" href="#/practice/${setId}/${part}/${step}" id="again">Try again</a></div></div></div></main>`;
     app.querySelectorAll('[data-say]').forEach(b => b.onclick = () => TTS.say(b.dataset.say));
     $('#again').addEventListener('click', e => { e.preventDefault(); viewPractice(setId, part, step); });
     $('#next').focus();
@@ -359,6 +365,40 @@ function viewPractice(setId, part, step) {
   cleanup = () => { clearTimeout(st.memTimer); try { speechSynthesis.cancel(); } catch { } };
   show();
   window.scrollTo(0, 0);
+}
+
+
+/* ---------- sentences (step 4) ---------- */
+function viewSentences(setId, part, words) {
+  const set = SETS[setId], sents = sentencesFor(setId, part), info = STEP4;
+  const backHref = '#/set/' + setId + '/' + part;
+  const re = new RegExp('\\b(' + words.map(w => w.replace(/[^a-z]/gi, '')).join('|') + ')\\b', 'gi');
+  const hl = t => esc(t).replace(re, '<mark>$1</mark>');
+  document.title = `${set.title} · Part ${part} · ${info.name}`;
+  app.innerHTML = `<main class="practice"><div class="bar"><a class="iconbtn" href="${backHref}" aria-label="Back to parts">${ICON.back}</a>
+    <span class="crumb"><small>${esc(set.title)} · Part ${part} · </small>${info.name}</span><span class="spacer"></span>
+    <button class="chip" id="accent" title="Accent">${store.get('accent', 'en-US') === 'en-US' ? 'US' : 'UK'}</button></div>
+    <h1 class="title" style="font-size:24px;margin:8px 0 4px">5 sentences, 10 words</h1>
+    <p class="sub">All ${words.length} words of this part, used in real sentences. Tap a sentence to hear it.</p>
+    <div class="wordchips">${words.map(w => `<span>${esc(w)}</span>`).join('')}</div>
+    <div class="row sentbar"><button class="btn ghost" id="playall">${ICON.vol} Play all</button><button class="btn ghost" id="blank" aria-pressed="false">Hide the words</button></div>
+    <ol class="sents" id="sents">${sents.map((t, i) => `<li style="--i:${i}"><button class="sline" data-i="${i}" aria-label="Play sentence ${i + 1}"><span class="sn">${i + 1}</span><span class="stxt">${hl(t)}</span></button>
+      <button class="iconbtn sv" data-tr="${i}" aria-label="Translate sentence ${i + 1}">${ICON.tr}</button></li>`).join('')}</ol>
+    <div class="row" style="margin-top:18px"><button class="btn" id="done">Done — back to parts</button></div></main>`;
+  let playId = 0;
+  const say = i => { playId++; TTS.speak(sents[i]); };
+  $('#accent').onclick = e => { const a = store.get('accent', 'en-US') === 'en-US' ? 'en-GB' : 'en-US'; store.set('accent', a); e.currentTarget.textContent = a === 'en-US' ? 'US' : 'UK'; };
+  app.querySelectorAll('.sline').forEach(b => b.onclick = e => { if (e.target.closest('mark') && $('#sents').classList.contains('blank')) { e.target.closest('mark').classList.toggle('rev'); return; } say(+b.dataset.i); });
+  app.querySelectorAll('[data-tr]').forEach(b => b.onclick = () => openTranslation(sents[+b.dataset.tr], false));
+  $('#blank').onclick = e => { const on = !$('#sents').classList.toggle('blank'); e.currentTarget.setAttribute('aria-pressed', !on); e.currentTarget.textContent = on ? 'Hide the words' : 'Show the words'; app.querySelectorAll('mark.rev').forEach(m => m.classList.remove('rev')); };
+  $('#playall').onclick = () => {
+    const my = ++playId; const lis = app.querySelectorAll('.sents li');
+    const go = i => { lis.forEach(l => l.classList.remove('now')); if (i >= sents.length || my !== playId) return; lis[i].classList.add('now'); TTS.speak(sents[i], () => { if (my === playId) go(i + 1); else lis[i].classList.remove('now'); }); };
+    go(0);
+  };
+  $('#done').onclick = () => { markDone(setId, part, 4, 1); nav(backHref); };
+  window.scrollTo(0, 0);
+  cleanup = () => { playId++; try { speechSynthesis.cancel(); } catch { } };
 }
 
 /* ---------- router ---------- */
