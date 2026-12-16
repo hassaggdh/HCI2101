@@ -88,12 +88,24 @@ const FX = {
 const TTS = {
   ok: 'speechSynthesis' in window, voices: [],
   load() { if (!this.ok) return; this.voices = speechSynthesis.getVoices(); },
+  bad: /albert|bad news|bahh|bells|boing|bubbles|cellos|deranged|good news|hysterical|jester|organ|superstar|trinoids|whisper|wobble|zarvox|fred|junior|ralph|kathy|eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley|espeak|compact/i,
+  english() {
+    const lang = store.get('accent', 'en-US').toLowerCase();
+    const all = this.voices.filter(x => /^en[-_]/i.test(x.lang) && !this.bad.test(x.name));
+    const exact = all.filter(x => x.lang.replace('_', '-').toLowerCase() === lang);
+    return exact.length ? exact : all;
+  },
   pick() {
-    const lang = store.get('accent', 'en-US'); const pre = lang.toLowerCase();
-    const v = this.voices.filter(x => x.lang.replace('_', '-').toLowerCase() === pre);
-    const pref = v.find(x => /google|samantha|daniel|natural|premium|enhanced/i.test(x.name)) || v[0] ||
-      this.voices.find(x => x.lang.toLowerCase().startsWith('en'));
-    return pref;
+    const list = this.english(); if (!list.length) return null;
+    const saved = store.get('voice.' + store.get('accent', 'en-US'), '');
+    const s = list.find(x => x.name === saved); if (s) return s;
+    const rank = x => { const n = x.name; return /natural|neural|online/i.test(n) ? 0 : /^google/i.test(n) ? 1 : /samantha|aria|jenny|daniel|serena|karen|premium|enhanced/i.test(n) ? 2 : 3; };
+    return [...list].sort((p, q) => rank(p) - rank(q))[0];
+  },
+  cycle() {
+    const list = this.english(); if (!list.length) { toast('No other English voices on this device'); return ''; }
+    const cur = this.pick(); const nx = list[(list.indexOf(cur) + 1) % list.length];
+    store.set('voice.' + store.get('accent', 'en-US'), nx.name); return nx.name;
   },
   clip: null, token: 0, good: {},
   urls(w) {
@@ -106,7 +118,10 @@ const TTS = {
   say(text) {
     const my = ++this.token; const w = text.toLowerCase();
     try { this.clip && this.clip.pause(); speechSynthesis.cancel(); } catch { }
-    if (!/^[a-z]+$/.test(w)) return this.speak(text);
+    if (this.ok) this.load();
+    // one consistent voice for words AND sentences whenever the device has an English voice;
+    // the recorded clips are only a fallback for devices with no speech voices at all
+    if (!/^[a-z]+$/.test(w) || this.pick()) return this.speak(text);
     const list = this.urls(w), key = w + (store.get('accent', 'en-US') === 'en-GB' ? '|uk' : '|us');
     const next = i => {
       if (my !== this.token) return;
@@ -125,7 +140,7 @@ const TTS = {
       speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(text);
       const v = this.pick(); if (v) u.voice = v;
-      u.lang = store.get('accent', 'en-US'); u.rate = 0.85; if (cb) { u.onend = cb; }
+      u.lang = store.get('accent', 'en-US'); u.rate = 0.85; u.pitch = 1; if (cb) { u.onend = cb; }
       u.onerror = e => { if (e.error && !/interrupted|canceled/.test(e.error)) toast('Sound is blocked here (' + e.error + '). Open the site in its own browser tab.'); };
       speechSynthesis.speak(u);
       if (!this.voices.length) setTimeout(() => { this.load(); if (!this.voices.length) toast('No speech voices found in this browser or view.'); }, 1200);
@@ -282,6 +297,7 @@ function viewPractice(setId, part, step) {
   app.innerHTML = `<main class="practice"><div class="bar"><a class="iconbtn" href="${backHref}" aria-label="Back to parts">${ICON.back}</a>
     <span class="crumb"><small>${esc(set.title)} · Part ${part} · </small>${stepInfo.name}</span><span class="spacer"></span>
     <button class="chip" id="accent" title="Accent">${store.get('accent', 'en-US') === 'en-US' ? 'US' : 'UK'}</button>
+    <button class="chip" id="voice" title="Change the voice">Voice</button>
     <button class="chip" id="chime" aria-pressed="${store.get('chime', true)}" title="Success chime when you spell a word right">Chime</button>
     <button class="chip" id="auto" aria-pressed="${auto()}" title="Play the word automatically">Auto sound</button></div>
     <div class="prog"><b id="count"></b><div class="track"><i id="bar"></i></div></div><div class="strip" id="strip"></div>
@@ -292,6 +308,7 @@ function viewPractice(setId, part, step) {
   const input = $('#answer'), display = $('#display'), reveal = $('#reveal');
   const cur = () => words[st.i];
   $('#trname').textContent = LANGS[store.get('lang', 'ar')];
+  $('#voice').onclick = () => { const n = TTS.cycle(); if (n) { toast('Voice: ' + n); TTS.speak(typeof cur === 'function' ? cur() : 'Hello, this is my voice'); } };
   $('#accent').onclick = e => { const a = store.get('accent', 'en-US') === 'en-US' ? 'en-GB' : 'en-US'; store.set('accent', a); e.currentTarget.textContent = a === 'en-US' ? 'US' : 'UK'; TTS.say(cur()); input.focus(); };
   $('#auto').onclick = e => { const v = !auto(); store.set('auto', v); e.currentTarget.setAttribute('aria-pressed', v); input.focus(); };
   $('#chime').onclick = e => { const v = !store.get('chime', true); store.set('chime', v); e.currentTarget.setAttribute('aria-pressed', v); if (v) FX.success(); input.focus(); };
@@ -377,7 +394,8 @@ function viewSentences(setId, part, words) {
   document.title = `${set.title} · Part ${part} · ${info.name}`;
   app.innerHTML = `<main class="practice"><div class="bar"><a class="iconbtn" href="${backHref}" aria-label="Back to parts">${ICON.back}</a>
     <span class="crumb"><small>${esc(set.title)} · Part ${part} · </small>${info.name}</span><span class="spacer"></span>
-    <button class="chip" id="accent" title="Accent">${store.get('accent', 'en-US') === 'en-US' ? 'US' : 'UK'}</button></div>
+    <button class="chip" id="accent" title="Accent">${store.get('accent', 'en-US') === 'en-US' ? 'US' : 'UK'}</button>
+    <button class="chip" id="voice" title="Change the voice">Voice</button></div>
     <h1 class="title" style="font-size:24px;margin:8px 0 4px">5 sentences, 10 words</h1>
     <p class="sub">All ${words.length} words of this part, used in real sentences. Tap a sentence to hear it.</p>
     <div class="wordchips">${words.map(w => `<span>${esc(w)}</span>`).join('')}</div>
@@ -387,6 +405,7 @@ function viewSentences(setId, part, words) {
     <div class="row" style="margin-top:18px"><button class="btn" id="done">Done — back to parts</button></div></main>`;
   let playId = 0;
   const say = i => { playId++; TTS.speak(sents[i]); };
+  $('#voice').onclick = () => { const n = TTS.cycle(); if (n) { toast('Voice: ' + n); TTS.speak(typeof cur === 'function' ? cur() : 'Hello, this is my voice'); } };
   $('#accent').onclick = e => { const a = store.get('accent', 'en-US') === 'en-US' ? 'en-GB' : 'en-US'; store.set('accent', a); e.currentTarget.textContent = a === 'en-US' ? 'US' : 'UK'; };
   app.querySelectorAll('.sline').forEach(b => b.onclick = e => { if (e.target.closest('mark') && $('#sents').classList.contains('blank')) { e.target.closest('mark').classList.toggle('rev'); return; } say(+b.dataset.i); });
   app.querySelectorAll('[data-tr]').forEach(b => b.onclick = () => openTranslation(sents[+b.dataset.tr], false));
