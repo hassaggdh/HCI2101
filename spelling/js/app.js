@@ -85,65 +85,84 @@ const FX = {
 };
 
 /* ---------- speech ---------- */
+/* ---------- voice: Kokoro 82M (neural, runs in the browser), browser voice as fallback ---------- */
+const KOK = {
+  st: 'idle', tts: null, p: null, cache: new Map(), q: Promise.resolve(), ctx: null, src: null, lastPct: -1,
+  VOICES: {
+    'en-US': [['af_heart', 'Heart · US female'], ['af_bella', 'Bella · US female'], ['am_michael', 'Michael · US male'], ['am_fenrir', 'Fenrir · US male']],
+    'en-GB': [['bf_emma', 'Emma · UK female'], ['bm_george', 'George · UK male']]
+  },
+  list() { return this.VOICES[store.get('accent', 'en-US')] || this.VOICES['en-US']; },
+  voice() { const l = this.list(), s = store.get('kvoice.' + store.get('accent', 'en-US'), ''); return (l.find(x => x[0] === s) || l[0])[0]; },
+  load() {
+    if (this.p) return this.p;
+    this.st = 'loading';
+    this.p = import('https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/+esm')
+      .then(m => m.KokoroTTS.from_pretrained('onnx-community/Kokoro-82M-v1.0-ONNX', {
+        dtype: 'q8', device: 'wasm',
+        progress_callback: e => {
+          if (e.status !== 'progress' || !/onnx/.test(e.file || '')) return;
+          const pc = Math.floor(e.progress / 10) * 10;
+          if (pc !== this.lastPct) { this.lastPct = pc; toast('Loading the voice… ' + pc + '% (first time only)'); }
+        }
+      }))
+      .then(t => { this.tts = t; this.st = 'ready'; return t; })
+      .catch(e => { this.st = 'failed'; console.warn('Kokoro voice failed, using the browser voice', e); throw e; });
+    return this.p;
+  },
+  gen(text) {
+    const v = this.voice(), k = v + '|' + text;
+    if (!this.cache.has(k)) {
+      const job = this.q.then(() => this.tts.generate(text, { voice: v })).then(a => ({ d: a.audio, sr: a.sampling_rate }));
+      this.q = job.catch(() => { });
+      this.cache.set(k, job); job.catch(() => this.cache.delete(k));
+    }
+    return this.cache.get(k);
+  },
+  unlock() { try { this.ctx = this.ctx || new (window.AudioContext || window.webkitAudioContext)(); if (this.ctx.state === 'suspended') this.ctx.resume(); } catch { } },
+  stop() { const s = this.src; this.src = null; if (s) { s.onended = null; try { s.stop(); } catch { } } },
+  async play(text, my) {
+    const { d, sr } = await this.gen(text);
+    if (my !== TTS.token) return false;
+    this.unlock(); this.stop();
+    const b = this.ctx.createBuffer(1, d.length, sr); b.copyToChannel(d, 0);
+    const s = this.ctx.createBufferSource(); s.buffer = b; s.connect(this.ctx.destination); this.src = s;
+    return new Promise(r => { s.onended = () => { if (this.src === s) this.src = null; r(true); }; s.start(); });
+  }
+};
+
 const TTS = {
-  ok: 'speechSynthesis' in window, voices: [],
+  ok: 'speechSynthesis' in window, voices: [], token: 0,
   load() { if (!this.ok) return; this.voices = speechSynthesis.getVoices(); },
   bad: /albert|bad news|bahh|bells|boing|bubbles|cellos|deranged|good news|hysterical|jester|organ|superstar|trinoids|whisper|wobble|zarvox|fred|junior|ralph|kathy|eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley|espeak|compact/i,
-  english() {
+  pick() {
     const lang = store.get('accent', 'en-US').toLowerCase();
     const all = this.voices.filter(x => /^en[-_]/i.test(x.lang) && !this.bad.test(x.name));
-    const exact = all.filter(x => x.lang.replace('_', '-').toLowerCase() === lang);
-    return exact.length ? exact : all;
-  },
-  pick() {
-    const list = this.english(); if (!list.length) return null;
-    const saved = store.get('voice.' + store.get('accent', 'en-US'), '');
-    const s = list.find(x => x.name === saved); if (s) return s;
-    const rank = x => { const n = x.name; return /\bmark\b/i.test(n) ? -1 : /natural|neural|online/i.test(n) ? 0 : /^google/i.test(n) ? 1 : /samantha|aria|jenny|daniel|serena|karen|premium|enhanced/i.test(n) ? 2 : 3; };
-    return [...list].sort((p, q) => rank(p) - rank(q))[0];
+    const ex = all.filter(x => x.lang.replace('_', '-').toLowerCase() === lang), list = ex.length ? ex : all;
+    const rank = x => /\bmark\b/i.test(x.name) ? -1 : /natural|neural|online/i.test(x.name) ? 0 : /^google/i.test(x.name) ? 1 : 3;
+    return [...list].sort((p, q) => rank(p) - rank(q))[0] || null;
   },
   cycle() {
-    const list = this.english(); if (!list.length) { toast('No other English voices on this device'); return ''; }
-    const cur = this.pick(); const nx = list[(list.indexOf(cur) + 1) % list.length];
-    store.set('voice.' + store.get('accent', 'en-US'), nx.name); return nx.name;
+    const l = KOK.list(), cur = KOK.voice(), i = l.findIndex(x => x[0] === cur), nx = l[(i + 1) % l.length];
+    store.set('kvoice.' + store.get('accent', 'en-US'), nx[0]); return nx[1];
   },
-  clip: null, token: 0, good: {},
-  urls(w) {
-    const g = c => `https://ssl.gstatic.com/dictionary/static/sounds/20200429/${w}--_${c}_1.mp3`;
-    const uk = store.get('accent', 'en-US') === 'en-GB';
-    const l = uk ? [g('gb'), g('us')] : [g('us'), g('gb'), `https://commons.wikimedia.org/wiki/Special:FilePath/En-us-${w}.ogg`];
-    const hit = this.good[w + (uk ? '|uk' : '|us')];
-    return hit ? [hit, ...l.filter(x => x !== hit)] : l;
-  },
-  say(text) {
-    const my = ++this.token; const w = text.toLowerCase();
-    try { this.clip && this.clip.pause(); speechSynthesis.cancel(); } catch { }
-    if (this.ok) this.load();
-    // one consistent voice for words AND sentences whenever the device has an English voice;
-    // the recorded clips are only a fallback for devices with no speech voices at all
-    if (!/^[a-z]+$/.test(w) || this.pick()) return this.speak(text);
-    const list = this.urls(w), key = w + (store.get('accent', 'en-US') === 'en-GB' ? '|uk' : '|us');
-    const next = i => {
-      if (my !== this.token) return;
-      if (i >= list.length) return this.speak(text);
-      const a = new Audio(); a.preload = 'auto'; this.clip = a;
-      a.onerror = () => next(i + 1);
-      a.onplaying = () => { this.good[key] = list[i]; };
-      a.src = list[i];
-      a.play().catch(e => { if (e && e.name === 'NotAllowedError') this.speak(text); else next(i + 1); });
-    };
-    next(0);
-  },
+  prefetch(list) { KOK.load().then(() => list.forEach(t => KOK.gen(t))).catch(() => { }); },
+  stopAll() { this.token++; KOK.stop(); try { speechSynthesis.cancel(); } catch { } },
+  say(text, cb) { this.speak(text, cb); },
   speak(text, cb) {
+    this.stopAll(); const my = this.token; KOK.unlock();
+    if (KOK.st === 'failed') return this.browser(text, cb);
+    if (KOK.st !== 'ready' && KOK.lastPct < 0) toast('Loading the voice… (first time only)');
+    KOK.load().then(() => KOK.play(text, my)).then(ok => { if (ok && cb) cb(); })
+      .catch(() => { if (my === this.token) this.browser(text, cb); });
+  },
+  browser(text, cb) {
     if (!this.ok) { toast('Sound is not supported in this browser'); return; }
     try {
-      speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(text);
-      const v = this.pick(); if (v) u.voice = v;
-      u.lang = store.get('accent', 'en-US'); u.rate = 0.85; u.pitch = 1; if (cb) { u.onend = cb; }
-      u.onerror = e => { if (e.error && !/interrupted|canceled/.test(e.error)) toast('Sound is blocked here (' + e.error + '). Open the site in its own browser tab.'); };
+      this.load(); speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text); const v = this.pick(); if (v) u.voice = v;
+      u.lang = store.get('accent', 'en-US'); u.rate = 0.85; if (cb) u.onend = cb;
       speechSynthesis.speak(u);
-      if (!this.voices.length) setTimeout(() => { this.load(); if (!this.voices.length) toast('No speech voices found in this browser or view.'); }, 1200);
     } catch { }
   }
 };
@@ -289,6 +308,7 @@ function viewPractice(setId, part, step) {
   if (!words || !stepInfo) return nav('#/set/' + (set ? setId : ''));
   document.title = `${set.title} · Part ${part} · ${stepInfo.name}`;
   if (step === 4) return viewSentences(setId, part, words);
+  TTS.prefetch(words);
   const st = { i: 0, firstTry: 0, missed: new Set(), locked: false, memTimer: null };
   const backHref = '#/set/' + setId + '/' + part;
   const auto = () => store.get('auto', true);
@@ -308,7 +328,7 @@ function viewPractice(setId, part, step) {
   const input = $('#answer'), display = $('#display'), reveal = $('#reveal');
   const cur = () => words[st.i];
   $('#trname').textContent = LANGS[store.get('lang', 'ar')];
-  $('#voice').onclick = () => { const n = TTS.cycle(); if (n) { toast('Voice: ' + n); TTS.speak(typeof cur === 'function' ? cur() : 'Hello, this is my voice'); } };
+  $('#voice').onclick = () => { const n = TTS.cycle(); toast('Voice: ' + n); TTS.speak(typeof cur === 'function' ? cur() : 'Hello, this is my voice.'); };
   $('#accent').onclick = e => { const a = store.get('accent', 'en-US') === 'en-US' ? 'en-GB' : 'en-US'; store.set('accent', a); e.currentTarget.textContent = a === 'en-US' ? 'US' : 'UK'; TTS.say(cur()); input.focus(); };
   $('#auto').onclick = e => { const v = !auto(); store.set('auto', v); e.currentTarget.setAttribute('aria-pressed', v); input.focus(); };
   $('#chime').onclick = e => { const v = !store.get('chime', true); store.set('chime', v); e.currentTarget.setAttribute('aria-pressed', v); if (v) FX.success(); input.focus(); };
@@ -379,7 +399,7 @@ function viewPractice(setId, part, step) {
     $('#next').focus();
   }
 
-  cleanup = () => { clearTimeout(st.memTimer); try { speechSynthesis.cancel(); } catch { } };
+  cleanup = () => { clearTimeout(st.memTimer); TTS.stopAll(); };
   show();
   window.scrollTo(0, 0);
 }
@@ -404,8 +424,9 @@ function viewSentences(setId, part, words) {
       <button class="iconbtn sv" data-tr="${i}" aria-label="Translate sentence ${i + 1}">${ICON.tr}</button></li>`).join('')}</ol>
     <div class="row" style="margin-top:18px"><button class="btn" id="done">Done — back to parts</button></div></main>`;
   let playId = 0;
+  TTS.prefetch(sents);
   const say = i => { playId++; TTS.speak(sents[i]); };
-  $('#voice').onclick = () => { const n = TTS.cycle(); if (n) { toast('Voice: ' + n); TTS.speak(typeof cur === 'function' ? cur() : 'Hello, this is my voice'); } };
+  $('#voice').onclick = () => { const n = TTS.cycle(); toast('Voice: ' + n); TTS.speak(typeof cur === 'function' ? cur() : 'Hello, this is my voice.'); };
   $('#accent').onclick = e => { const a = store.get('accent', 'en-US') === 'en-US' ? 'en-GB' : 'en-US'; store.set('accent', a); e.currentTarget.textContent = a === 'en-US' ? 'US' : 'UK'; };
   app.querySelectorAll('.sline').forEach(b => b.onclick = e => { if (e.target.closest('mark') && $('#sents').classList.contains('blank')) { e.target.closest('mark').classList.toggle('rev'); return; } say(+b.dataset.i); });
   app.querySelectorAll('[data-tr]').forEach(b => b.onclick = () => openTranslation(sents[+b.dataset.tr], false));
@@ -417,7 +438,7 @@ function viewSentences(setId, part, words) {
   };
   $('#done').onclick = () => { markDone(setId, part, 4, 1); nav(backHref); };
   window.scrollTo(0, 0);
-  cleanup = () => { playId++; try { speechSynthesis.cancel(); } catch { } };
+  cleanup = () => { playId++; TTS.stopAll(); };
 }
 
 /* ---------- router ---------- */
