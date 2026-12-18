@@ -100,12 +100,13 @@ const KOK = {
     this.st = 'loading';
     this.p = new Promise((res, rej) => {
       let w;
-      try { w = new Worker('js/voice-worker.js?v=11', { type: 'module' }); } catch (e) { this.st = 'failed'; return rej(e); }
+      try { w = new Worker('js/voice-worker.js?v=12', { type: 'module' }); } catch (e) { this.st = 'failed'; return rej(e); }
       this.w = w;
       const fail = e => { this.st = 'failed'; console.warn('Kokoro voice failed, using the browser voice', e); this.jobs.forEach(j => j.rej(e)); this.jobs.clear(); rej(e); };
       w.onerror = e => fail(e.message || 'worker error');
       w.onmessage = ({ data }) => {
-        if (data.type === 'progress') { if (data.pc !== this.lastPct) { this.lastPct = data.pc; toast('Loading the voice… ' + data.pc + '% (first time only)'); } }
+        if (data.type === 'log') console.info(data.msg);
+        else if (data.type === 'progress') { if (data.pc !== this.lastPct) { this.lastPct = data.pc; toast('Loading the voice… ' + data.pc + '% (first time only)'); } }
         else if (data.type === 'ready') { this.st = 'ready'; res(); }
         else if (data.type === 'failed') fail(data.err);
         else if (data.type === 'audio' || data.type === 'error') {

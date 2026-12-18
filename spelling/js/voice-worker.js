@@ -16,8 +16,9 @@ async function pump() {
   while (hi.length || lo.length) {
     const job = hi.shift() || lo.shift();
     try {
-      const tts = await load();
+      const tts = await load(); const t0 = performance.now();
       const a = await tts.generate(job.text, { voice: job.voice });
+      postMessage({ type: 'log', msg: `[voice] ${Math.round(performance.now() - t0)}ms ${job.prio ? 'NOW' : 'pre'} hi=${hi.length} lo=${lo.length} "${job.text}"` });
       const d = a.audio instanceof Float32Array ? a.audio : new Float32Array(a.audio);
       postMessage({ type: 'audio', id: job.id, d, sr: a.sampling_rate }, [d.buffer]);
     } catch (e) { postMessage({ type: 'error', id: job.id, err: String(e) }); }
@@ -27,6 +28,6 @@ async function pump() {
 onmessage = ({ data }) => {
   if (data.type === 'load') { load().then(() => postMessage({ type: 'ready' }), e => postMessage({ type: 'failed', err: String(e) })); return; }
   if (data.type === 'gen') { (data.prio ? hi : lo).push(data); pump(); return; }
-  if (data.type === 'bump') { const i = lo.findIndex(j => j.id === data.id); if (i >= 0) hi.unshift(...lo.splice(i, 1)); return; }
+  if (data.type === 'bump') { const i = lo.findIndex(j => j.id === data.id); if (i >= 0) { const [j] = lo.splice(i, 1); j.prio = true; hi.unshift(j); } return; }
   if (data.type === 'clear') { lo.splice(0).forEach(j => postMessage({ type: 'error', id: j.id, err: 'cleared' })); }
 };
