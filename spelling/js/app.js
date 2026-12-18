@@ -152,7 +152,7 @@ const KOK = {
   async play(text, my) {
     const { d, sr } = await this.gen(text, true);
     if (my !== TTS.token) return false;
-    this.unlock(); this.stop(); try { $('#toast').classList.remove('show'); } catch { }
+    this.unlock(); this.stop(); try { const t = $('#toast'); if (/^Preparing/.test(t.textContent)) t.classList.remove('show'); } catch { }
     const b = this.ctx.createBuffer(1, d.length, sr); b.copyToChannel(d, 0);
     const s = this.ctx.createBufferSource(); s.buffer = b; s.connect(this.ctx.destination); this.src = s;
     return new Promise(r => { s.onended = () => { if (this.src === s) this.src = null; r(true); }; s.start(); });
