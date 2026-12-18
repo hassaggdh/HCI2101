@@ -94,27 +94,34 @@ const KOK = {
   },
   list() { return this.VOICES[store.get('accent', 'en-US')] || this.VOICES['en-US']; },
   voice() { const l = this.list(), s = store.get('kvoice.' + store.get('accent', 'en-US'), ''); return (l.find(x => x[0] === s) || l[0])[0]; },
+  w: null, jobs: new Map(), seq: 0,
   load() {
     if (this.p) return this.p;
     this.st = 'loading';
-    this.p = import('https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/+esm')
-      .then(m => m.KokoroTTS.from_pretrained('onnx-community/Kokoro-82M-v1.0-ONNX', {
-        dtype: 'q8', device: 'wasm',
-        progress_callback: e => {
-          if (e.status !== 'progress' || !/onnx/.test(e.file || '')) return;
-          const pc = Math.floor(e.progress / 10) * 10;
-          if (pc !== this.lastPct) { this.lastPct = pc; toast('Loading the voice… ' + pc + '% (first time only)'); }
+    this.p = new Promise((res, rej) => {
+      let w;
+      try { w = new Worker('js/voice-worker.js?v=9', { type: 'module' }); } catch (e) { this.st = 'failed'; return rej(e); }
+      this.w = w;
+      const fail = e => { this.st = 'failed'; console.warn('Kokoro voice failed, using the browser voice', e); this.jobs.forEach(j => j.rej(e)); this.jobs.clear(); rej(e); };
+      w.onerror = e => fail(e.message || 'worker error');
+      w.onmessage = ({ data }) => {
+        if (data.type === 'progress') { if (data.pc !== this.lastPct) { this.lastPct = data.pc; toast('Loading the voice… ' + data.pc + '% (first time only)'); } }
+        else if (data.type === 'ready') { this.st = 'ready'; res(); }
+        else if (data.type === 'failed') fail(data.err);
+        else if (data.type === 'audio' || data.type === 'error') {
+          const j = this.jobs.get(data.id); if (!j) return; this.jobs.delete(data.id);
+          data.type === 'audio' ? j.res({ d: data.d, sr: data.sr }) : j.rej(data.err);
         }
-      }))
-      .then(t => { this.tts = t; this.st = 'ready'; return t; })
-      .catch(e => { this.st = 'failed'; console.warn('Kokoro voice failed, using the browser voice', e); throw e; });
+      };
+      w.postMessage({ type: 'load' });
+    });
     return this.p;
   },
   gen(text) {
     const v = this.voice(), k = v + '|' + text;
     if (!this.cache.has(k)) {
-      const job = this.q.then(() => this.tts.generate(text, { voice: v })).then(a => ({ d: a.audio, sr: a.sampling_rate }));
-      this.q = job.catch(() => { });
+      const id = ++this.seq;
+      const job = new Promise((res, rej) => { this.jobs.set(id, { res, rej }); this.w.postMessage({ type: 'gen', id, text, voice: v }); });
       this.cache.set(k, job); job.catch(() => this.cache.delete(k));
     }
     return this.cache.get(k);
