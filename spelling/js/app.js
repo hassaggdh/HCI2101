@@ -85,6 +85,14 @@ const FX = {
 };
 
 /* ---------- speech ---------- */
+/* generated clips are kept in IndexedDB so each word/sentence is generated once per device */
+const IDB = {
+  db: null,
+  open() { return this.db || (this.db = new Promise((res, rej) => { const r = indexedDB.open('sp-voice', 1); r.onupgradeneeded = () => r.result.createObjectStore('a'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); })); },
+  async get(k) { try { const db = await this.open(); return await new Promise(res => { const q = db.transaction('a').objectStore('a').get(k); q.onsuccess = () => res(q.result || null); q.onerror = () => res(null); }); } catch { return null; } },
+  async put(k, v) { try { const db = await this.open(); db.transaction('a', 'readwrite').objectStore('a').put({ d: v.d, sr: v.sr }, k); } catch { } }
+};
+
 /* ---------- voice: Kokoro 82M (neural, runs in the browser), browser voice as fallback ---------- */
 const KOK = {
   st: 'idle', tts: null, p: null, cache: new Map(), q: Promise.resolve(), ctx: null, src: null, lastPct: -1,
@@ -100,7 +108,7 @@ const KOK = {
     this.st = 'loading';
     this.p = new Promise((res, rej) => {
       let w;
-      try { w = new Worker('js/voice-worker.js?v=12', { type: 'module' }); } catch (e) { this.st = 'failed'; return rej(e); }
+      try { w = new Worker('js/voice-worker.js?v=13', { type: 'module' }); } catch (e) { this.st = 'failed'; return rej(e); }
       this.w = w;
       const fail = e => { this.st = 'failed'; console.warn('Kokoro voice failed, using the browser voice', e); this.jobs.forEach(j => j.rej(e)); this.jobs.clear(); rej(e); };
       w.onerror = e => fail(e.message || 'worker error');
@@ -124,12 +132,18 @@ const KOK = {
     this.jobs.forEach((j, id) => { if (!j.prio) { this.jobs.delete(id); this.cache.delete(j.k); this.ids.delete(j.k); j.rej('cleared'); } });
     this.w.postMessage({ type: 'clear' });
   },
+  prioK: new Set(),
   gen(text, prio) {
     const v = this.voice(), k = v + '|' + text;
+    if (prio) this.prioK.add(k);
     if (!this.cache.has(k)) {
-      const id = ++this.seq; this.ids.set(k, id);
-      const job = new Promise((res, rej) => { this.jobs.set(id, { res, rej, k, prio: !!prio }); this.w.postMessage({ type: 'gen', id, text, voice: v, prio: !!prio }); });
+      const job = IDB.get(k).then(hit => hit || new Promise((res, rej) => {
+        const id = ++this.seq; this.ids.set(k, id);
+        this.jobs.set(id, { res, rej, k, prio: this.prioK.has(k) });
+        this.w.postMessage({ type: 'gen', id, text, voice: v, prio: this.prioK.has(k) });
+      }).then(a => { IDB.put(k, a); return a; }));
       this.cache.set(k, job); job.catch(() => { this.cache.delete(k); this.ids.delete(k); });
+      job.finally(() => this.prioK.delete(k));
     } else if (prio && this.jobs.has(this.ids.get(k))) { const id = this.ids.get(k); this.jobs.get(id).prio = true; this.w.postMessage({ type: 'bump', id }); }
     return this.cache.get(k);
   },
@@ -138,7 +152,7 @@ const KOK = {
   async play(text, my) {
     const { d, sr } = await this.gen(text, true);
     if (my !== TTS.token) return false;
-    this.unlock(); this.stop();
+    this.unlock(); this.stop(); try { $('#toast').classList.remove('show'); } catch { }
     const b = this.ctx.createBuffer(1, d.length, sr); b.copyToChannel(d, 0);
     const s = this.ctx.createBufferSource(); s.buffer = b; s.connect(this.ctx.destination); this.src = s;
     return new Promise(r => { s.onended = () => { if (this.src === s) this.src = null; r(true); }; s.start(); });
@@ -167,8 +181,9 @@ const TTS = {
     this.stopAll(); const my = this.token; KOK.unlock();
     if (KOK.st === 'failed') return this.browser(text, cb);
     if (KOK.st !== 'ready' && KOK.lastPct < 0) toast('Loading the voice… (first time only)');
-    KOK.load().then(() => KOK.play(text, my)).then(ok => { if (ok && cb) cb(); })
-      .catch(() => { if (my === this.token) this.browser(text, cb); });
+    const wait = setTimeout(() => { if (my === this.token && KOK.st === 'ready') toast('Preparing the voice…'); }, 700);
+    KOK.load().then(() => KOK.play(text, my)).then(ok => { clearTimeout(wait); if (ok && cb) cb(); })
+      .catch(() => { clearTimeout(wait); if (my === this.token) this.browser(text, cb); });
   },
   browser(text, cb) {
     if (!this.ok) { toast('Sound is not supported in this browser'); return; }
