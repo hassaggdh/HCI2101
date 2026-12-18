@@ -6,26 +6,40 @@
   let lm = null, lastTs = -1;
 
   async function init(onStatus) {
-    // Holistic يترك self.Module معرّفاً، وMediaPipe Tasks يعيد استخدامه إن وُجد فيتعطل؛ نخفيه أثناء التحميل
-    const saved = self.Module; self.Module = undefined;
-    try { return await load(onStatus); } finally { if (saved !== undefined) self.Module = saved; }
+    const buf = await fetchModel();
+    // Holistic يترك self.Module معرّفاً، وMediaPipe Tasks يعيد استخدامه إن وُجد فيتعطل؛ نخفيه أثناء التحميل فقط،
+    // ونوقف إرسال الإطارات لـ Holistic في هذه الثواني (CamFace.loading)
+    const saved = self.Module; self.Module = undefined; G.CamFace.loading = true;
+    try { return await load(onStatus, buf); } finally { if (saved !== undefined) self.Module = saved; G.CamFace.loading = false; }
   }
-  async function load(onStatus) {
+  // نحمّل ملف النموذج بأنفسنا مع مهلة وإعادة محاولة وتخزين في Cache، لأن تحميل MediaPipe المباشر قد يعلق عند خطأ شبكة
+  async function fetchModel() {
+    let cache = null; try { cache = await caches.open('icam-models'); } catch (e) {}
+    for (const url of MODEL_URLS) {
+      for (let attempt = 0; attempt < 2; attempt++) {
+        try {
+          if (cache) { const hit = await cache.match(url); if (hit) return new Uint8Array(await hit.arrayBuffer()); }
+          const ac = new AbortController(), timer = setTimeout(() => ac.abort(), 90000);
+          const r = await fetch(url, { signal: ac.signal }); clearTimeout(timer);
+          if (!r.ok) break;
+          if (cache) { try { await cache.put(url, r.clone()); } catch (e) {} }
+          return new Uint8Array(await r.arrayBuffer());
+        } catch (e) { /* إعادة المحاولة */ }
+      }
+    }
+    throw new Error('تعذّر تحميل نموذج الوجه');
+  }
+  async function load(onStatus, buf) {
     const { FilesetResolver, FaceLandmarker } = await import(new URL('tasks/vision_bundle.mjs', location.href).href);
     const fs = await FilesetResolver.forVisionTasks(new URL('tasks/wasm', location.href).href);
-    let lastErr;
-    for (const url of MODEL_URLS) {
-      try {
-        lm = await FaceLandmarker.createFromOptions(fs, {
-          baseOptions: { modelAssetPath: url, delegate: 'CPU' },
-          runningMode: 'VIDEO', numFaces: 1, outputFaceBlendshapes: true,
-        });
-        if (onStatus) onStatus('ok', url);
-        return true;
-      } catch (e) { lastErr = e; }
-    }
-    if (onStatus) onStatus('fail', lastErr && lastErr.message);
-    return false;
+    try {
+      lm = await FaceLandmarker.createFromOptions(fs, {
+        baseOptions: { modelAssetBuffer: buf, delegate: 'CPU' },
+        runningMode: 'VIDEO', numFaces: 1, outputFaceBlendshapes: true,
+      });
+      if (onStatus) onStatus('ok');
+      return true;
+    } catch (e) { if (onStatus) onStatus('fail', e.message); return false; }
   }
 
   // يرجع {اسم: قيمة} أو null
@@ -40,5 +54,5 @@
   }
   function reset() { lastTs = -1; }
 
-  G.CamFace = { init, detect, reset, ready: () => !!lm };
+  G.CamFace = { init, detect, reset, ready: () => !!lm, loading: false };
 })(window);

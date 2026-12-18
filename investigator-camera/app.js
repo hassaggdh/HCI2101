@@ -25,8 +25,10 @@ async function loadModels() {
   try {
     await holistic.initialize(); cap('capPose', 'on');
     // بعد Holistic وليس معه: تحميلهما معاً يتعارض في وحدة wasm
-    try { await CamFace.init((st, info) => cap('capFace', st === 'ok' ? 'on' : 'off', st === 'ok' ? 'Face Landmarker: 52 تعبيراً' : 'تعابير الوجه غير متاحة: ' + info)); }
-    catch (e) { cap('capFace', 'off', 'تعابير الوجه غير متاحة: ' + e.message); }
+    // تعابير الوجه تُحمّل في الخلفية؛ التحليل يبدأ بدونها وتُضاف عند جاهزيتها
+    cap('capFace', '', 'جارٍ تحميل نموذج تعابير الوجه…');
+    CamFace.init((st, info) => cap('capFace', st === 'ok' ? 'on' : 'off', st === 'ok' ? 'Face Landmarker: 52 تعبيراً' : 'تعابير الوجه غير متاحة: ' + info))
+      .catch((e) => cap('capFace', 'off', 'تعابير الوجه غير متاحة: ' + e.message));
     ready = true; $('status').textContent = 'النماذج جاهزة';
     $('bStart').disabled = false; $('bPlay').disabled = isCam;
   } catch (e) { $('status').textContent = 'فشل تحميل النموذج: ' + e.message; holistic = null; }
@@ -89,7 +91,7 @@ function getPCM(t0, t1) {
 
 /* ---------- حلقة المعالجة ---------- */
 async function loop() {
-  if (ready && !busy && vid.readyState >= 2 && !vid.paused && vid.currentTime !== lastT) {
+  if (ready && !busy && !CamFace.loading && vid.readyState >= 2 && !vid.paused && vid.currentTime !== lastT) {
     busy = true; lastT = sendT = vid.currentTime;
     try { sendBs = CamFace.detect(vid, sendT); } catch (e) { sendBs = null; }
     try { await holistic.send({ image: vid }); } catch (e) { console.error(e); }
