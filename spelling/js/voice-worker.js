@@ -9,17 +9,24 @@ const load = () => ttsP || (ttsP = KokoroTTS.from_pretrained('onnx-community/Kok
     if (pc !== last) { last = pc; postMessage({ type: 'progress', pc }); }
   }
 }));
-let q = Promise.resolve();
+// two queues: what the user just asked for (hi) always goes before background prefetch (lo)
+const hi = [], lo = []; let busy = false;
+async function pump() {
+  if (busy) return; busy = true;
+  while (hi.length || lo.length) {
+    const job = hi.shift() || lo.shift();
+    try {
+      const tts = await load();
+      const a = await tts.generate(job.text, { voice: job.voice });
+      const d = a.audio instanceof Float32Array ? a.audio : new Float32Array(a.audio);
+      postMessage({ type: 'audio', id: job.id, d, sr: a.sampling_rate }, [d.buffer]);
+    } catch (e) { postMessage({ type: 'error', id: job.id, err: String(e) }); }
+  }
+  busy = false;
+}
 onmessage = ({ data }) => {
   if (data.type === 'load') { load().then(() => postMessage({ type: 'ready' }), e => postMessage({ type: 'failed', err: String(e) })); return; }
-  if (data.type === 'gen') {
-    q = q.then(async () => {
-      try {
-        const tts = await load();
-        const a = await tts.generate(data.text, { voice: data.voice });
-        const d = a.audio instanceof Float32Array ? a.audio : new Float32Array(a.audio);
-        postMessage({ type: 'audio', id: data.id, d, sr: a.sampling_rate }, [d.buffer]);
-      } catch (e) { postMessage({ type: 'error', id: data.id, err: String(e) }); }
-    });
-  }
+  if (data.type === 'gen') { (data.prio ? hi : lo).push(data); pump(); return; }
+  if (data.type === 'bump') { const i = lo.findIndex(j => j.id === data.id); if (i >= 0) hi.unshift(...lo.splice(i, 1)); return; }
+  if (data.type === 'clear') { lo.splice(0).forEach(j => postMessage({ type: 'error', id: j.id, err: 'cleared' })); }
 };
