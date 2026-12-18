@@ -100,7 +100,7 @@ const KOK = {
     this.st = 'loading';
     this.p = new Promise((res, rej) => {
       let w;
-      try { w = new Worker('js/voice-worker.js?v=10', { type: 'module' }); } catch (e) { this.st = 'failed'; return rej(e); }
+      try { w = new Worker('js/voice-worker.js?v=11', { type: 'module' }); } catch (e) { this.st = 'failed'; return rej(e); }
       this.w = w;
       const fail = e => { this.st = 'failed'; console.warn('Kokoro voice failed, using the browser voice', e); this.jobs.forEach(j => j.rej(e)); this.jobs.clear(); rej(e); };
       w.onerror = e => fail(e.message || 'worker error');
@@ -118,13 +118,18 @@ const KOK = {
     return this.p;
   },
   ids: new Map(),
+  clearBackground() {
+    // drop queued prefetch jobs (never ones the user asked to hear) before telling the worker
+    this.jobs.forEach((j, id) => { if (!j.prio) { this.jobs.delete(id); this.cache.delete(j.k); this.ids.delete(j.k); j.rej('cleared'); } });
+    this.w.postMessage({ type: 'clear' });
+  },
   gen(text, prio) {
     const v = this.voice(), k = v + '|' + text;
     if (!this.cache.has(k)) {
       const id = ++this.seq; this.ids.set(k, id);
-      const job = new Promise((res, rej) => { this.jobs.set(id, { res, rej }); this.w.postMessage({ type: 'gen', id, text, voice: v, prio: !!prio }); });
+      const job = new Promise((res, rej) => { this.jobs.set(id, { res, rej, k, prio: !!prio }); this.w.postMessage({ type: 'gen', id, text, voice: v, prio: !!prio }); });
       this.cache.set(k, job); job.catch(() => { this.cache.delete(k); this.ids.delete(k); });
-    } else if (prio && this.jobs.has(this.ids.get(k))) this.w.postMessage({ type: 'bump', id: this.ids.get(k) });
+    } else if (prio && this.jobs.has(this.ids.get(k))) { const id = this.ids.get(k); this.jobs.get(id).prio = true; this.w.postMessage({ type: 'bump', id }); }
     return this.cache.get(k);
   },
   unlock() { try { this.ctx = this.ctx || new (window.AudioContext || window.webkitAudioContext)(); if (this.ctx.state === 'suspended') this.ctx.resume(); } catch { } },
@@ -154,7 +159,7 @@ const TTS = {
     const l = KOK.list(), cur = KOK.voice(), i = l.findIndex(x => x[0] === cur), nx = l[(i + 1) % l.length];
     store.set('kvoice.' + store.get('accent', 'en-US'), nx[0]); return nx[1];
   },
-  prefetch(list) { KOK.load().then(() => { KOK.w.postMessage({ type: 'clear' }); list.forEach(t => KOK.gen(t)); }).catch(() => { }); },
+  prefetch(list) { KOK.load().then(() => { KOK.clearBackground(); list.forEach(t => KOK.gen(t)); }).catch(() => { }); },
   stopAll() { this.token++; KOK.stop(); try { speechSynthesis.cancel(); } catch { } },
   say(text, cb) { this.speak(text, cb); },
   speak(text, cb) {
