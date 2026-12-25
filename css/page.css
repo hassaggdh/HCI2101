@@ -1,0 +1,183 @@
+/* =========================================================
+   page.css — الورقة وكل اللي عليها. المقاسات ثابتة (520×736)
+   والدفتر كله يتكبر ويتصغر من برا، فالصفحة نفسها على كل جهاز.
+   السطر 32، وكل شي مضاعفاته عشان الكلام يجلس على الخط.
+   ========================================================= */
+.pg{--lw:max(1.1px,calc(var(--px,1px)*1.04));--paper:#fcfaf3;--rl:rgba(96,132,196,.36);--mg:rgba(222,84,84,.42);position:absolute;inset:0;width:520px;height:736px;overflow:hidden;background-color:var(--paper);color:var(--ink);direction:rtl;font-weight:400;isolation:isolate}
+.pg-r{border-radius:0 22px 22px 0}
+.pg-l{border-radius:22px 0 0 22px}
+.pg[data-tone=white]{--paper:#fff}
+.pg[data-tone=black]{--paper:#22242a;--rl:rgba(255,255,255,.13);--mg:rgba(255,120,120,.3);--ink:#f5f0e4;--c-red:#ff8f86;--c-org:#ffb566;--c-grn:#7fe0a4;--c-blu:#8ec2ff;--c-pur:#d1a6ff;--h-y:176,150,0;--h-g:40,132,66;--h-b:24,104,168;--h-p:168,54,112;--h-o:172,96,10}
+[data-theme=dark] .pg[data-tone=cream]{--paper:#ebe6d8}
+[data-theme=dark] .pg[data-tone=white]{--paper:#e9eaec}
+/* حبيبات الورق، خفيفة جداً */
+.pg::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.5;mix-blend-mode:multiply;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='a'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .4 0 0 0 0 .3 0 0 0 .22 -.06'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23a)'/%3E%3C/svg%3E")}
+.pg[data-tone=black]::after{mix-blend-mode:screen;opacity:.25}
+
+/* ---------- التسطير ---------- */
+.pg[data-font=hand]{--f:var(--f-hand);--fs:18.5px;--bl:var(--bl-hand,21px);--h1d:var(--h1-hand,0px);--h2d:var(--h2-hand,0px)}
+.pg[data-font=ruqaa]{--f:"Aref Ruqaa","Thmanyah Serif Text",serif;--fs:22px;--bl:var(--bl-ruqaa,21px);--h1d:var(--h1-ruqaa,0px);--h2d:var(--h2-ruqaa,0px)}
+.pg[data-font=naskh]{--f:"Thmanyah Serif Text",serif;--fs:19.5px;--bl:var(--bl-naskh,21px);--h1d:var(--h1-naskh,0px);--h2d:var(--h2-naskh,0px)}
+.pg[data-font=sans]{--f:"Thmanyah Sans",sans-serif;--fs:18.5px;--bl:var(--bl-sans,21px);--h1d:var(--h1-sans,0px);--h2d:var(--h2-sans,0px)}
+.pg::before{content:"";position:absolute;z-index:-1;pointer-events:none;inset:0}
+.pg[data-rule=lines]::before{background:
+  linear-gradient(90deg,transparent calc(100% - 25px),var(--mg) calc(100% - 25px) calc(100% - 23.6px),transparent calc(100% - 23.6px)),
+  repeating-linear-gradient(transparent 0 calc(32px - var(--lw)),var(--rl) calc(32px - var(--lw)) 32px) 0 calc(var(--bl) + 4px)/100% 672px no-repeat;
+  background-position:0 0,0 calc(32px + var(--bl) + 4px - 32px)}
+.pg-l[data-rule=lines]::before{background:
+  linear-gradient(90deg,transparent calc(100% - 37px),var(--mg) calc(100% - 37px) calc(100% - 35.6px),transparent calc(100% - 35.6px)),
+  repeating-linear-gradient(transparent 0 calc(32px - var(--lw)),var(--rl) calc(32px - var(--lw)) 32px) 0 calc(var(--bl) + 4px)/100% 672px no-repeat}
+.pg[data-rule=grid]::before{inset:0;background:linear-gradient(var(--rl) var(--lw),transparent var(--lw)) 0 calc(var(--bl) + 4px - var(--lw))/100% 16px,linear-gradient(90deg,var(--rl) var(--lw),transparent var(--lw)) 4px 0/16px 100%;opacity:.62}
+.pg[data-rule=dots]::before{inset:20px 18px;background:radial-gradient(circle,rgba(92,104,140,.62) 0 1.05px,transparent 1.6px) 0 calc(var(--bl) - 8px)/16px 16px}
+.pg[data-tone=black][data-rule=dots]::before{background-image:radial-gradient(circle,rgba(255,255,255,.34) 0 1px,transparent 1.6px)}
+
+/* ---------- الرأس والرقم ---------- */
+.pg-date{position:absolute;top:24px;left:36px;font:400 14px/20px var(--f);color:var(--c-red);opacity:.85;pointer-events:none}
+.pg-l .pg-date{left:36px}.pg-r .pg-date{left:46px}
+.pg-n{position:absolute;bottom:7px;font:400 15px/20px var(--f-hand);color:var(--ink);opacity:.55;pointer-events:none}
+.pg-r .pg-n{right:34px}.pg-l .pg-n{left:34px}
+.pg-more{position:absolute;top:14px;display:grid;place-items:center;width:40px;height:40px;border-radius:10px;color:var(--ink);opacity:0;transition:opacity .15s,background .15s}
+.pg-r .pg-more{right:34px}.pg-l .pg-more{right:46px}
+.pg:hover .pg-more,.pg:focus-within .pg-more,.pg-more:focus-visible{opacity:.5}
+.pg-more:hover,.pg-more[aria-expanded=true]{opacity:1!important;background:rgba(60,80,140,.12)}
+@media(hover:none){.pg-more{opacity:.45}}
+
+/* ---------- النص ---------- */
+.ed,.ed-probe{font-family:var(--f);font-size:var(--fs);line-height:32px;font-kerning:normal}
+.ed{position:absolute;top:64px;width:438px;height:640px;outline:none;overflow:visible;overflow-wrap:break-word;caret-color:var(--c-blu);-webkit-user-select:text;user-select:text}
+.pg-r .ed{right:36px}.pg-l .ed{right:46px}
+.ed-probe[data-font=hand]{--f:var(--f-hand);--fs:18.5px}.ed-probe[data-font=ruqaa]{--f:"Aref Ruqaa","Thmanyah Serif Text",serif;--fs:22px}
+.ed-probe[data-font=naskh]{--f:"Thmanyah Serif Text",serif;--fs:19.5px}.ed-probe[data-font=sans]{--f:"Thmanyah Sans",sans-serif;--fs:18.5px}
+.ed p,.ed h1,.ed h2,.ed ul,.ed ol,.ed li,.ed blockquote{margin:0;padding:0;text-align:start}
+.ed h1,.ed-probe.as-h1{font-size:calc(var(--fs)*1.62);line-height:64px;font-weight:700}
+.ed h2,.ed-probe.as-h2{font-size:calc(var(--fs)*1.2);line-height:32px;font-weight:700}
+.ed h1{position:relative;top:var(--h1d);color:var(--c-red)}
+.ed h2{position:relative;top:var(--h2d);color:var(--c-blu)}
+.ed b,.ed strong{font-weight:700}
+.ed i{font-style:italic}
+.ed u{text-decoration-thickness:1.6px;text-underline-offset:4px}
+.ed a{color:var(--c-blu);text-underline-offset:4px}
+.ed sub,.ed sup{line-height:0;font-size:.72em}
+.ed code{font:15px/1 ui-monospace,Consolas,monospace;background:rgba(90,110,170,.13);border-radius:4px;padding:2px 5px}
+.ed ul,.ed ol{padding-inline-start:0;list-style-position:outside}
+.ed li{margin-inline-start:27px}
+.ed ul{list-style-type:"•  "}
+.ed ul ul{list-style-type:"–  "}
+.ed ol{list-style-type:arabic-indic}
+.ed li::marker{color:var(--c-red)}
+.ed blockquote{padding-inline:14px;border-inline-start:3px solid var(--c-red);opacity:.92}
+/* تعريف، قانون، مثال، تنبيه: مربع مرسوم باليد واسمه بأول السطر */
+.ed blockquote[data-k]{--k:var(--c-blu);--kt:"";position:relative;padding-inline:16px 12px;border:0;opacity:1}
+.ed blockquote[data-k=def]{--k:var(--c-grn);--kt:"تعريف"}.ed blockquote[data-k=law]{--k:var(--c-blu);--kt:"قانون"}.ed blockquote[data-k=ex]{--k:var(--c-pur);--kt:"مثال"}.ed blockquote[data-k=warn]{--k:var(--c-red);--kt:"تنبيه"}
+.ed blockquote[data-k]::before{content:var(--kt) ": ";font-weight:700;color:var(--k)}
+.ed blockquote[data-j]::before{content:none}
+.ed blockquote[data-k]::after{content:"";position:absolute;inset:3px 0 -3px;border:1.8px solid var(--k);border-radius:16px 9px 18px 8px/9px 17px 8px 18px;background:color-mix(in srgb,var(--k) 7%,transparent);pointer-events:none}
+/* كود: ورقة مطبوعة ملصوقة */
+.ed pre{margin:0;padding:0 12px;direction:ltr;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:2;font:14.5px/32px ui-monospace,Consolas,monospace;color:var(--ink);background:color-mix(in srgb,var(--ink) 6%,var(--paper));box-shadow:0 0 0 1px color-mix(in srgb,var(--ink) 16%,transparent)}
+/* الترجمة بقلم رصاص */
+.ed p.tr,.ed span.tr{color:color-mix(in srgb,var(--ink) 58%,var(--paper));font-size:.88em}
+.ed .ac{text-align:center}.ed .al{text-align:end}
+.ed .z1{font-size:.8em}.ed .z3{font-size:1.3em}.ed .z4{font-size:1.62em}
+.ed .c-red{color:var(--c-red)}.ed .c-org{color:var(--c-org)}.ed .c-grn{color:var(--c-grn)}.ed .c-blu{color:var(--c-blu)}.ed .c-pur{color:var(--c-pur)}
+.ed ::selection{background:rgba(66,120,255,.26)}
+
+/* مهام */
+.ed ul.todo{list-style:none}
+.ed ul.todo>li{position:relative;margin-inline-start:0;padding-inline-start:31px}
+.ed ul.todo>li::before{content:"";position:absolute;inset-inline-start:2px;top:calc(var(--bl) - 14px);width:18px;height:18px;border:2px solid var(--ink);border-radius:5px 4px 6px 4px;opacity:.75;cursor:pointer;transition:background .15s}
+.ed ul.todo>li.done{color:color-mix(in srgb,currentColor 48%,transparent);text-decoration:line-through;text-decoration-thickness:1.5px}
+.ed ul.todo>li.done::after{content:"";position:absolute;inset-inline-start:3px;top:calc(var(--bl) - 22px);width:23px;height:25px;pointer-events:none;background:var(--c-grn);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 26'%3E%3Cpath d='M3 15c2 1.600 4 4 5.200 6.600C11 13 15.500 6.500 22 2' fill='none' stroke='%23000' stroke-width='3.400' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 26'%3E%3Cpath d='M3 15c2 1.600 4 4 5.200 6.600C11 13 15.500 6.500 22 2' fill='none' stroke='%23000' stroke-width='3.400' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}
+
+/* فسفوري: طرف الخط أغمق شوي مثل القلم الحقيقي */
+.ed mark{color:inherit;padding:1px 5px;margin:0 -3px;border-radius:7px 3px 9px 4px;-webkit-box-decoration-break:clone;box-decoration-break:clone;background:linear-gradient(97deg,rgba(var(--h),.35) 0,rgba(var(--h),.92) 5px,rgba(var(--h),.7) 14px,rgba(var(--h),.62) calc(100% - 12px),rgba(var(--h),.9) calc(100% - 3px),rgba(var(--h),.5)) center/100% 74% no-repeat}
+.ed mark.h-y{--h:var(--h-y)}.ed mark.h-g{--h:var(--h-g)}.ed mark.h-b{--h:var(--h-b)}.ed mark.h-p{--h:var(--h-p)}.ed mark.h-o{--h:var(--h-o)}
+
+/* جدول */
+.ed table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:.92em}
+.ed td,.ed th{height:32px;padding:0 8px;border:1.3px solid color-mix(in srgb,var(--ink) 52%,transparent);text-align:start;vertical-align:top;background:color-mix(in srgb,var(--paper) 72%,transparent)}
+.ed th{font-weight:700;color:var(--c-blu)}
+
+/* الكلمة المغطّاة بشريط: وأنت تكتب تشوفها من تحته، وبالمراجعة يختفي اللي تحته */
+.ed .hid{--tp:236,96,84;border-radius:2px;padding:3px 5px;margin:0 -2px;-webkit-box-decoration-break:clone;box-decoration-break:clone;background:repeating-linear-gradient(115deg,rgba(var(--tp),.24) 0 7px,rgba(var(--tp),.12) 7px 14px)}
+.reviewing .ed .hid:not(.open){color:transparent!important;cursor:pointer;-webkit-user-select:none;user-select:none;text-decoration:none;background:repeating-linear-gradient(115deg,rgb(232,92,80) 0 7px,rgb(246,238,226) 7px 14px);box-shadow:0 1px 3px rgba(40,20,10,.28)}
+.reviewing .ed .hid:not(.open) *{color:transparent!important;background:none!important}
+.reviewing .ed .hid:not(.open):hover{filter:brightness(1.05)}
+.reviewing .ed .hid.open{background:rgba(var(--tp),.12)}
+.reviewing .ed .hid.bad{background:rgba(var(--tp),.3)}
+.reviewing .ed .hid.good{--tp:60,176,104}
+
+/* ---------- الصور ---------- */
+.ed figure.pic{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;height:calc(var(--rows)*32px);clear:both;cursor:grab;-webkit-user-select:none;user-select:none;touch-action:pan-y}
+.ed figure.pic[data-a=r]{float:right;width:var(--w);margin-left:16px;clear:none}
+.ed figure.pic[data-a=l]{float:left;width:var(--w);margin-right:16px;clear:none}
+.ed::after{content:"";display:block;clear:both}
+.print{position:relative;display:block;width:var(--w);max-width:100%;padding:7px;background:#fff;rotate:var(--tilt,0deg);box-shadow:0 1px 1px rgba(45,35,20,.16),0 5px 14px rgba(45,35,20,.24)}
+.print img{display:block;width:100%;aspect-ratio:var(--ir,1.4);object-fit:cover;background:#eceae4}
+.print.lost img{opacity:0}
+.print.lost::after{content:"الصورة على جهاز ثاني";position:absolute;inset:7px;display:grid;place-items:center;background:#eceae4;color:#6a675f;font:14px/1.5 var(--f-ui);text-align:center}
+.tape{position:absolute;z-index:1;left:50%;top:-12px;width:88px;height:24px;margin-left:-44px;rotate:-1.6deg;opacity:.9;box-shadow:0 1px 2px rgba(40,25,10,.18);background:repeating-linear-gradient(115deg,rgba(238,206,120,.94) 0 6px,rgba(248,226,164,.94) 6px 12px);clip-path:polygon(0 10%,2.500% 0,5% 12%,7.500% 2%,10% 9%,90% 2%,93% 11%,95.500% 0,98% 9%,100% 2%,98.500% 28%,100% 50%,98% 72%,100% 98%,97% 90%,94% 100%,91% 92%,9% 100%,6% 91%,3% 100%,0 90%,1.800% 66%,0 44%,2% 26%)}
+.tape[data-c=b]{background:repeating-linear-gradient(115deg,rgba(122,186,170,.94) 0 6px,rgba(170,214,202,.94) 6px 12px)}
+.tape[data-c=c]{background:repeating-linear-gradient(115deg,rgba(236,146,136,.94) 0 6px,rgba(247,196,188,.94) 6px 12px)}
+.ed figcaption,.ob figcaption{height:30px;padding-top:4px;font:400 15px/26px var(--f);color:var(--ink);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:var(--w)}
+.ed figure.pic.sel .print,.ob.sel .print{outline:2.5px solid var(--c-blu);outline-offset:3px}
+
+/* ---------- فوق الصفحة: صور حرة، أوراق لاصقة، رسم ---------- */
+.objs{position:absolute;inset:0;pointer-events:none}
+.ob{position:absolute;left:0;top:0;pointer-events:auto;cursor:grab;touch-action:none;-webkit-user-select:none;user-select:none}
+.ob.moving,.ed figure.pic.moving{cursor:grabbing;z-index:5}
+.ob.pic{width:var(--w)}
+.ob.note{width:var(--w);min-height:var(--hh);padding:20px 13px 14px;color:#2c2610;font:400 16.5px/25px var(--f-hand);background:linear-gradient(172deg,rgba(255,255,255,.28),transparent 42%),var(--nc,#ffe169);box-shadow:0 1px 1px rgba(60,45,10,.18),0 12px 16px -7px rgba(60,45,10,.42);border-radius:1px 1px 16px 2px/1px 1px 5px 2px}
+.ob.note .nt{min-height:50px;outline:none;cursor:text;-webkit-user-select:text;user-select:text;overflow-wrap:break-word;white-space:pre-wrap;touch-action:auto}
+.ob.note .nt:empty::before{content:"اكتب هنا";opacity:.45}
+.ob.note.sel{outline:2.5px solid var(--c-blu);outline-offset:3px}
+.ob .hd{position:absolute;width:30px;height:30px;margin:-15px;border-radius:50%;opacity:0;touch-action:none}
+.ob .hd::after{content:"";position:absolute;inset:8px;border-radius:50%;background:#fff;border:2.5px solid var(--c-blu);box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.ob.sel .hd,.ed figure.sel .hd{opacity:1}
+.ob .hd.sz{left:0;top:100%;cursor:nesw-resize}
+.ob .hd.ro{left:50%;top:-26px;cursor:crosshair}
+.ed figure.pic .hd{position:absolute;width:30px;height:30px;margin:-15px;opacity:0;cursor:nesw-resize;touch-action:none}
+.ed figure.pic .hd::after{content:"";position:absolute;inset:8px;border-radius:50%;background:#fff;border:2.5px solid var(--c-blu)}
+.ink{position:absolute;inset:0;width:520px;height:736px;pointer-events:none;mix-blend-mode:multiply}
+.pg[data-tone=black] .ink{mix-blend-mode:normal}
+.tool-pen .pg .ink,.tool-marker .pg .ink,.tool-eraser .pg .ink{pointer-events:auto;touch-action:none}
+.tool-pen .pg .ink,.tool-marker .pg .ink{cursor:crosshair}
+
+/* ---------- الصوت ---------- */
+.ed .vo{position:relative;display:flex;align-items:center;gap:10px;height:64px;padding:0 10px;margin:0;border-radius:12px;background:color-mix(in srgb,var(--c-blu) 9%,var(--paper));box-shadow:inset 0 0 0 1.4px color-mix(in srgb,var(--c-blu) 34%,transparent);font:400 14px/20px var(--f-ui);-webkit-user-select:none;user-select:none}
+.vo-p{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:50%;background:var(--c-blu);color:var(--paper)}
+.vo-b{flex:1;min-width:0;display:grid;gap:2px}
+.vo-w{display:block;width:100%;height:24px;cursor:pointer;direction:ltr}
+.vo-d{min-height:20px;font:400 15px/20px var(--f);outline:none;white-space:nowrap;overflow:hidden;-webkit-user-select:text;user-select:text}
+.vo-d:empty::before{content:"وش بالتسجيل؟";opacity:.5}
+.vo-t{flex:none;display:grid;justify-items:center;gap:1px;min-width:46px;font-variant-numeric:tabular-nums}
+.vo-s{padding:2px 7px;border-radius:7px;background:color-mix(in srgb,var(--c-blu) 14%,transparent);font-size:13px;line-height:18px}
+.ed .vo.lost{opacity:.6}
+/* سطر انكتب أثناء التسجيل: نقطة بالهامش توديك لوقته */
+.ed [data-t]{position:relative}
+.ed [data-t]::before{pointer-events:auto}
+.ed p[data-t]::before,.ed h1[data-t]::before,.ed h2[data-t]::before,.ed blockquote[data-t]::before,.ed ul:not(.todo)>li[data-t]::before,.ed ol>li[data-t]::before{content:"";position:absolute;top:calc(var(--bl) - 12px);right:-19px;width:11px;height:11px;border-radius:50%;border:2.5px solid var(--c-blu);opacity:.5;cursor:pointer}
+.ed ul:not(.todo)>li[data-t]::before,.ed ol>li[data-t]::before{right:-46px}
+.ed [data-t]:hover::before{opacity:1!important}
+.ed .now{background:linear-gradient(90deg,transparent,rgba(var(--h-b),.45) 12% 88%,transparent)}
+
+/* ---------- قوالب الصفحة الفاضية ---------- */
+.pg-hint{position:absolute;top:102px;display:flex;flex-wrap:wrap;gap:4px 14px;width:400px;font:400 16px/32px var(--f-hand);color:color-mix(in srgb,var(--ink) 58%,transparent);pointer-events:none}
+.pg-r .pg-hint{right:36px}.pg-l .pg-hint{right:46px}
+.pg-hint button{pointer-events:auto;color:color-mix(in srgb,var(--c-blu) 84%,transparent);text-decoration:underline dotted;text-underline-offset:6px;min-height:32px}
+.pg-hint button:hover{color:var(--c-blu)}
+.tool-pen .pg-hint,.tool-marker .pg-hint,.reviewing .pg-hint{display:none}
+
+/* ---------- الفهرس ---------- */
+.toc-h{position:absolute;top:42px;right:46px;font:700 30px/44px var(--f);color:var(--c-red)}
+.toc{position:absolute;top:128px;right:46px;left:36px;bottom:40px;overflow:auto;scrollbar-width:none;font-family:var(--f)}
+.toc-r{display:flex;align-items:baseline;gap:8px;width:100%;height:32px;font-size:var(--fs);line-height:32px;color:var(--ink);text-align:start}
+.toc-r.sub{padding-inline-start:24px;font-size:calc(var(--fs)*.9)}
+.toc-r.soft .toc-t{opacity:.62}
+.toc-t{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;max-width:330px}
+.toc-dots{flex:1;min-width:20px;border-bottom:2px dotted color-mix(in srgb,var(--ink) 42%,transparent);translate:0 -5px}
+.toc-r b{font-weight:400}
+.toc-r:hover{color:var(--c-blu)}
+.toc-m{flex:none;align-self:center;width:12px;height:12px;border-radius:4px}
+.toc-e{font-size:17px;line-height:32px;color:color-mix(in srgb,var(--ink) 66%,transparent)}
+#probe{position:absolute;left:-4000px;top:0;width:520px;visibility:hidden;pointer-events:none}
+#probe .pg{position:relative}

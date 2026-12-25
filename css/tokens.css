@@ -1,0 +1,52 @@
+/* =========================================================
+   tokens.css — الألوان والمقاسات. غيّر هنا يتغير الموقع كله
+   ========================================================= */
+:root{
+  color-scheme:light;
+  /* لوح القص اللي تحت الدفاتر */
+  --mat:#1d6b5a; --mat-hi:#24786a; --mat-lo:#165446; --ln:rgba(219,247,226,.105); --ln2:rgba(219,247,226,.23);
+  --on-mat:#f4fbf6; --on-mat-2:rgba(233,250,239,.78); --chip:rgba(4,34,27,.26); --chip-h:rgba(4,34,27,.42);
+
+  /* اللوحات والقوائم */
+  --panel:#fff; --panel-2:#f0f2f5; --panel-3:#e4e8ed; --tx:#15181e; --tx-2:#5a6370; --hair:#dde2e8;
+  --blue:#2447cf; --blue-t:#e8edff; --on-blue:#fff; --red:#cf2f2a; --red-t:#fdebea; --ok:#1c7a4c; --yel:#ffdf4a;
+
+  /* حبر الأقلام على ورق فاتح */
+  --ink:#1b2a63; --c-red:#d0312b; --c-org:#c2620c; --c-grn:#18794a; --c-blu:#1a62d6; --c-pur:#7a35c0;
+  --h-y:255,226,58; --h-g:140,232,128; --h-b:128,212,255; --h-p:255,164,206; --h-o:255,190,96;
+
+  --f-ui:"Thmanyah Sans","Segoe UI",Tahoma,sans-serif;
+  --f-d:"Thmanyah Serif Display","Thmanyah Sans",serif;
+  --f-hand:"Playpen Arabic","Thmanyah Sans",cursive;
+  --sh-1:0 1px 2px rgba(6,20,16,.18),0 6px 18px rgba(6,20,16,.16);
+  --sh-2:0 2px 6px rgba(6,20,16,.2),0 22px 60px rgba(6,20,16,.34);
+  --ez:cubic-bezier(.22,.8,.24,1); --spring:cubic-bezier(.3,1.5,.5,1);
+}
+[data-mat=blue]{--mat:#2c5a94;--mat-hi:#33679f;--mat-lo:#234a7c;--ln:rgba(222,236,255,.11);--ln2:rgba(222,236,255,.24);--chip:rgba(6,22,48,.26);--chip-h:rgba(6,22,48,.42)}
+[data-mat=pink]{--mat:#b4557a;--mat-hi:#c06387;--mat-lo:#974265;--ln:rgba(255,236,244,.15);--ln2:rgba(255,236,244,.3);--chip:rgba(60,10,30,.26);--chip-h:rgba(60,10,30,.42)}
+[data-mat=grey]{--mat:#59616c;--mat-hi:#656e79;--mat-lo:#474e58;--ln:rgba(240,244,250,.11);--ln2:rgba(240,244,250,.24);--chip:rgba(12,16,22,.28);--chip-h:rgba(12,16,22,.46)}
+
+[data-theme=dark]{
+  color-scheme:dark;
+  --mat:#191c21; --mat-hi:#20242a; --mat-lo:#101216; --ln:rgba(235,240,250,.05); --ln2:rgba(235,240,250,.11);
+  --on-mat:#eef1f5; --on-mat-2:rgba(222,228,238,.68); --chip:rgba(255,255,255,.08); --chip-h:rgba(255,255,255,.15);
+  --panel:#262a31; --panel-2:#31363f; --panel-3:#3d434e; --tx:#eff2f6; --tx-2:#a9b2bf; --hair:#3a404a;
+  --blue:#93aaff; --blue-t:#2d3860; --on-blue:#0f1530; --red:#ff8a84; --red-t:#4a2927; --ok:#6fd6a0;
+  --sh-1:0 1px 2px rgba(0,0,0,.4),0 6px 18px rgba(0,0,0,.36);
+  --sh-2:0 2px 6px rgba(0,0,0,.45),0 22px 60px rgba(0,0,0,.6);
+}
+[data-theme=dark][data-mat=green]{--mat:#0f3a31;--mat-hi:#134439;--mat-lo:#0a2a23;--ln:rgba(219,247,226,.06);--ln2:rgba(219,247,226,.13)}
+[data-theme=dark][data-mat=blue]{--mat:#16304f;--mat-hi:#1a385b;--mat-lo:#0f2238;--ln:rgba(222,236,255,.06);--ln2:rgba(222,236,255,.13)}
+[data-theme=dark][data-mat=pink]{--mat:#54253a;--mat-hi:#602c44;--mat-lo:#3c1929;--ln:rgba(255,236,244,.07);--ln2:rgba(255,236,244,.14)}
+
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;height:100%}
+body{margin:0;min-height:100%;background-color:var(--mat);color:var(--tx);font:400 16px/1.6 var(--f-ui);-webkit-tap-highlight-color:transparent}
+h1,h2,h3,p,ul,ol,figure{margin:0;padding:0}
+button,input,textarea,select{font:inherit;color:inherit;letter-spacing:0}
+button{background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
+[hidden]{display:none!important}
+.ic{display:block;flex:none;fill:currentColor}
+:focus-visible{outline:3px solid var(--yel);outline-offset:2px;border-radius:8px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}

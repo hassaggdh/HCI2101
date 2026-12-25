@@ -1,0 +1,127 @@
+/* =========================================================
+   tools.css — شريط الدفتر العلوي، الأدوات، لوحة الخصائص، المراجعة
+   ========================================================= */
+.st-top{position:absolute;z-index:12;top:0;left:0;right:0;display:flex;align-items:center;gap:8px;padding:9px 16px;padding-top:max(9px,env(safe-area-inset-top));transition:opacity .3s}
+.st-name{min-width:0;margin-inline:8px auto;font:700 21px/1.5 var(--f-d);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st-a{display:flex;align-items:center;gap:6px}
+.st-a .sp{width:8px}
+.st-nav{position:absolute;z-index:12;bottom:max(8px,env(safe-area-inset-bottom));left:50%;translate:-50% 0;display:flex;align-items:center;gap:6px;transition:opacity .3s}
+.st-nav .pg-b{min-width:150px;gap:6px}
+.st-nav .chip{background:color-mix(in srgb,var(--mat) 80%,#02120d)}
+.st-nav .chip:hover{background:color-mix(in srgb,var(--mat) 66%,#02120d)}
+.st-nav #pg-of{opacity:.7;font-weight:400}
+.opening .st-top,.opening .st-nav,.opening .dock,.opening .insp,.closing .st-top,.closing .st-nav,.closing .dock,.closing .insp{opacity:0;pointer-events:none}
+.chip.tm-b{font-variant-numeric:tabular-nums}
+
+/* ---------- الأدوات على طرف اللوح ---------- */
+.dock{position:absolute;z-index:11;right:0;top:calc(50% + 4px);translate:0 -50%;display:grid;justify-items:end;gap:3px;padding-right:0;transition:opacity .3s}
+.stage.side .dock{zoom:var(--dz,1)}
+.tl{position:relative;display:block;outline-offset:2px}
+.tl-i{position:relative;display:block;width:64px;height:58px;margin-inline-start:26px;isolation:isolate;transition:transform .22s var(--spring)}
+.tl-i img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;-webkit-user-drag:none}
+.tl.long .tl-i{width:182px;height:52px;margin:0;transform:translateX(64px)}
+.tl.long img{right:auto;width:auto;height:52px}
+.tl.long[data-t=eraser] img{height:56px;top:-2px}
+.tl-c{position:absolute;left:0;top:0;height:52px;aspect-ratio:520/160;-webkit-mask:var(--m) 0 0/100% 100% no-repeat;mask:var(--m) 0 0/100% 100% no-repeat;mix-blend-mode:multiply;background:var(--pen)}
+[data-t=marker] .tl-c{background:var(--mk)}
+@media(hover:hover){.tl:hover .tl-i{transform:translateX(-5px)}.tl.long:hover .tl-i{transform:translateX(50px)}}
+.tl[aria-pressed=true] .tl-i{transform:translateX(-10px) scale(1.09)}
+.tl.long[aria-pressed=true] .tl-i{transform:translateX(10px)}
+.tl[aria-pressed=true]:not(.long)::after{content:"";position:absolute;right:42px;bottom:-2px;width:32px;height:4px;border-radius:3px;background:var(--yel)}
+.tl-n{position:absolute;z-index:3;right:calc(100% + 4px);top:50%;translate:0 -50%;display:flex;align-items:center;gap:8px;padding:6px 11px;border-radius:10px;background:#14171c;color:#fff;font-size:15px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .12s}
+.tl.long .tl-n{right:calc(100% - 46px)}
+@media(hover:hover){.tl:hover .tl-n,.tl:focus-visible .tl-n{opacity:1;transition-delay:.25s}}
+.dock .gap{display:block;width:40px;height:1.5px;margin:7px 26px 7px 0;background:var(--ln2)}
+.tl-r{position:absolute;left:50%;top:-7px;translate:-50% 0;display:none;padding:1px 9px;border-radius:12px;background:#e8392f;color:#fff;font:700 13px/22px var(--f-ui);font-variant-numeric:tabular-nums;box-shadow:0 0 0 calc(var(--lv,0)*7px) rgba(232,57,47,.35);transition:box-shadow .15s}
+.tl.on .tl-r{display:block}
+
+/* ---------- لوحة الخصائص ---------- */
+.insp{position:absolute;z-index:11;left:18px;top:calc(50% + 4px);translate:0 -50%;width:204px;padding:14px 14px 16px;border-radius:18px;background:var(--panel);color:var(--tx);box-shadow:var(--sh-2);transition:opacity .3s}
+.ig+.ig{margin-top:12px}
+.il{display:block;margin-bottom:5px;font-size:14px;line-height:1.5;color:var(--tx-2)}
+.il:empty{display:none}
+.ir{display:flex;flex-wrap:wrap;gap:4px}
+.ib{display:grid;place-items:center;width:41px;height:41px;border-radius:11px;transition:background .12s}
+.ib:hover{background:var(--panel-2)}
+.ib[aria-pressed=true]{background:var(--blue-t);color:var(--blue)}
+.dt{width:23px;height:23px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px rgba(0,0,0,.14)}
+.ib[aria-pressed=true] .dt{box-shadow:0 0 0 3px var(--panel),0 0 0 6px var(--blue)}
+.insp{--c-red:#d0312b;--c-org:#e07b17;--c-grn:#1d9a5b;--c-blu:#1a62d6;--c-pur:#8a3fd0}
+[data-theme=dark] .insp{--ink:#8fa2ea!important}
+.wd{width:25px;height:var(--w);min-height:2px;border-radius:9px;background:currentColor}
+.tp{width:27px;height:16px;border-radius:2px;background:repeating-linear-gradient(115deg,#e85c50 0 5px,#f6eee2 5px 10px);box-shadow:0 1px 2px rgba(0,0,0,.3)}
+.tb{min-height:40px;padding:0 12px;border-radius:10px;background:var(--panel-2);font-size:15px;font-weight:500}
+.tb:hover{background:var(--panel-3)}
+.tb[aria-pressed=true]{background:var(--blue-t);color:var(--blue)}
+.tb.danger{color:var(--red)}.tb.p{background:var(--blue);color:var(--on-blue)}
+.ih{font-size:15px;line-height:1.65;color:var(--tx-2)}
+.ih+.ig{margin-top:12px}
+.ig+.ih{margin-top:10px}
+.insp .in{min-height:42px;padding:0 11px;font-size:16px}
+.rg{width:100%;height:30px;accent-color:var(--blue);direction:rtl}
+.reviewing .dock,.reviewing .insp{opacity:0;pointer-events:none;visibility:hidden}
+
+/* ---------- المراجعة ---------- */
+.rv{position:absolute;z-index:13;left:50%;bottom:max(62px,calc(env(safe-area-inset-bottom) + 58px));translate:-50% 0;display:flex;align-items:center;gap:12px;max-width:calc(100vw - 20px);padding:7px 8px 7px 18px;padding-inline:18px 8px;border-radius:16px;background:var(--panel);color:var(--tx);box-shadow:var(--sh-2);white-space:nowrap}
+.rv-p{display:flex;width:120px;height:9px;border-radius:5px;overflow:hidden;background:var(--panel-3)}
+.rv-p .g{background:#2f9a5c}.rv-p .b{background:#e85c50}
+.rv-h{color:var(--tx-2);font-size:15px}.rv-h:empty{display:none}
+.ask{position:fixed;z-index:72;display:flex;gap:4px;padding:5px;border-radius:14px;background:#14171c;color:#fff;box-shadow:var(--sh-2);animation:pop .16s var(--ez)}
+.ask button{display:flex;align-items:center;gap:7px;min-height:42px;padding:0 13px;border-radius:10px;font-weight:500}
+.ask .y{color:#8ff0b4}.ask .n{color:#ffb0a8}.ask button:hover{background:rgba(255,255,255,.12)}
+.peel{position:fixed;z-index:73;pointer-events:none;transform-origin:100% 50%;border-radius:2px;background:repeating-linear-gradient(115deg,rgb(232,92,80) 0 7px,rgb(246,238,226) 7px 14px);box-shadow:0 5px 10px rgba(40,20,10,.35)}
+
+/* تفاصيل الصوت اللي تحتاج لون الحالة */
+.vo-w{--pr:0%;height:24px;background:linear-gradient(90deg,var(--c-blu) var(--pr),color-mix(in srgb,var(--c-blu) 34%,transparent) var(--pr))}
+.vo-x{position:absolute;left:-9px;top:-9px;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#14171c;color:#fff;opacity:0;transition:opacity .15s}
+.vo:hover .vo-x,.vo-x:focus-visible{opacity:1}
+.vo.live{box-shadow:inset 0 0 0 1.6px #e8392f!important}
+.vo.live .vo-p{background:#e8392f}.vo.live .vo-w{opacity:.35}
+.vo.live .vo-n::before{content:"";display:inline-block;width:8px;height:8px;margin-inline-end:5px;border-radius:50%;background:#e8392f;animation:beat 1s infinite}
+@keyframes beat{50%{opacity:.25}}
+
+/* ---------- شاشات أصغر: الأدوات تحت ---------- */
+/* الدفتر للعرض: لوحة الخصائص تطلع بس لما تمسك أداة أو تكتب، والدفتر بالنص دايم */
+.stage.side{--il:200px;--ir:200px}
+.stage:not(.fmt) .insp{opacity:0;pointer-events:none;visibility:hidden}
+.stage:not(.side){--il:14px;--ir:14px;--it:62px;--ib:134px}
+.stage:not(.side) .dock{right:50%;top:auto;bottom:max(4px,env(safe-area-inset-bottom));translate:50% 0;grid-auto-flow:column;align-items:end;justify-items:center;gap:0;height:66px;overflow:visible;clip-path:inset(-40px -20px 0)}
+/* لو كبّرت الصفحة تمر تحت الأدوات، فنحط لها أرضية */
+.stage.zoomed:not(.side)::after{content:"";position:absolute;z-index:10;inset:auto 0 0;height:calc(max(4px,env(safe-area-inset-bottom)) + 68px);background:var(--mat);box-shadow:0 -1px 0 var(--ln2),0 -10px 18px rgba(4,20,14,.2);pointer-events:none}
+.stage.kb::after{display:none}
+.stage:not(.side) .tl{width:clamp(40px,11vw,62px);height:66px}
+.stage:not(.side) .tl-i{position:absolute;left:50%;bottom:4px;width:54px;height:50px;margin:0;translate:-50% 0;transform:none}
+.stage:not(.side) .tl.long .tl-i{width:182px;height:44px;left:50%;bottom:auto;top:12px;translate:-22px 0;transform-origin:22px 22px;transform:rotate(90deg) translateX(8px)}
+.stage:not(.side) .tl.long img,.stage:not(.side) .tl-c{height:44px}
+.stage:not(.side) .tl.long[data-t=eraser] img{height:48px}
+.stage:not(.side) .tl[aria-pressed=true] .tl-i{transform:translateY(-7px) scale(1.06)}
+.stage:not(.side) .tl.long[aria-pressed=true] .tl-i{transform:rotate(90deg) translateX(-14px)}
+.stage:not(.side) .tl[aria-pressed=true]:not(.long)::after{right:50%;translate:50% 0;bottom:0}
+.stage:not(.side) .tl-n{display:none}
+.stage:not(.side) .dock .gap{width:1.5px;height:34px;margin:0 5px 12px}
+.stage:not(.side) .insp{left:50%;top:auto;bottom:max(76px,calc(env(safe-area-inset-bottom) + 72px));translate:-50% 0;display:flex;align-items:center;gap:0;width:auto;max-width:calc(100vw - 16px);overflow-x:auto;scrollbar-width:none;padding:4px 6px;border-radius:15px}
+.stage:not(.side) .insp::-webkit-scrollbar{display:none}
+.stage:not(.side) .ig{margin:0;padding-inline:4px;flex:none}
+.stage:not(.side) .ig+.ig{border-inline-start:1px solid var(--hair)}
+.stage:not(.side) .il{display:none}
+.stage:not(.side) .ir{flex-wrap:nowrap;align-items:center;gap:2px}
+.stage:not(.side) .ih{margin:0;padding:6px 10px;white-space:nowrap}
+.stage:not(.side) .insp .in{width:170px}.stage:not(.side) .rg{width:130px}
+/* صف واحد فوق الأدوات، فيه التنقل، ولو كنت تكتب أو ترسم يصير فيه التنسيق */
+.stage:not(.side) .st-nav{bottom:max(80px,calc(env(safe-area-inset-bottom) + 76px))}
+.stage:not(.side).fmt .st-nav{opacity:0;pointer-events:none;visibility:hidden}
+.stage.kb .dock,.stage.kb .st-nav{opacity:0;pointer-events:none}
+.stage.kb .insp{bottom:calc(var(--kb,0px) + 8px)!important}
+.stage:not(.side) .st-nav .chip{min-height:40px}
+.stage:not(.side).reviewing{--ib:124px}
+.stage.single{--il:0px;--ir:0px}
+.stage:not(.side).reviewing .st-nav{opacity:1;pointer-events:auto;visibility:visible;bottom:max(14px,env(safe-area-inset-bottom))}.stage:not(.side) .rv{bottom:max(68px,calc(env(safe-area-inset-bottom) + 64px))}
+@media(max-width:759px){
+  .st-top{padding-inline:8px;gap:4px}.st-name{font-size:18px;margin-inline:4px auto}
+  #b-back .lb,.st-a .wide{display:none}#b-back{padding:0}.st-a{gap:3px}
+  .st-a .chip{min-width:42px;padding:0 9px}.st-a .chip.sq{padding:0}
+  .rv{gap:8px;padding-inline:12px 6px}.rv-p{width:54px}.rv-h{display:none}.rv .btn{padding:4px 12px;font-size:15px}
+}
+/* الجوال: الأزرار تاخذ السطر كله، واسم الكتاب مكتوب بالدروس */
+@media(max-width:479px){.st-name{font-size:0}}
+@media(max-height:560px) and (min-width:760px){.stage:not(.side){--ib:120px}}

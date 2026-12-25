@@ -1,0 +1,20 @@
+{
+  "name": "مذكرتي",
+  "short_name": "مذكرتي",
+  "description": "كتاب لكل مادة: تكتب دروسك وتترجمها وتحدد المهم، وبعدها تقلبها كدفتر حقيقي.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "id": "./",
+  "display": "standalone",
+  "background_color": "#1d6b5a",
+  "theme_color": "#1d6b5a",
+  "categories": ["education", "productivity"],
+  "icons": [
+    { "src": "art/icon.svg", "type": "image/svg+xml", "sizes": "any" },
+    { "src": "art/icon-192.png", "type": "image/png", "sizes": "192x192" },
+    { "src": "art/icon-512.png", "type": "image/png", "sizes": "512x512" },
+    { "src": "art/icon-512.png", "type": "image/png", "sizes": "512x512", "purpose": "maskable" }
+  ]
+}

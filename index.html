@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="light" data-mat="green">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-visual">
+<title>مذكرتي</title>
+<meta name="description" content="كتاب لكل مادة: تكتب دروسك وتترجمها وتحدد المهم، وبعدها تقلبها كدفتر حقيقي.">
+<meta name="theme-color" content="#1d6b5a">
+<meta property="og:title" content="مذكرتي">
+<meta property="og:description" content="كتاب لكل مادة: تكتب دروسك وتترجمها وتحدد المهم، وبعدها تقلبها كدفتر حقيقي.">
+<link rel="icon" href="art/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="art/icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preload" href="fonts/thmanyahsans-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/playpen-sans-arabic-arabic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/ui.css">
+<link rel="stylesheet" href="css/desk.css">
+<link rel="stylesheet" href="css/book.css">
+<link rel="stylesheet" href="css/page.css">
+<link rel="stylesheet" href="css/tools.css">
+<link rel="stylesheet" href="css/lesson.css">
+<link rel="stylesheet" href="css/print.css">
+<script>try{const g=k=>JSON.parse(localStorage.getItem('mz.'+k)),t=g('theme')||'auto',d=t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches),r=document.documentElement;r.dataset.theme=d?'dark':'light';r.dataset.mat=g('mat')||(d?'black':'green')}catch(e){}</script>
+</head>
+<body>
+<div id="mat" aria-hidden="true"><svg viewBox="0 0 2400 1400"><path d="M480 0 1880 1400M1920 0 520 1400M0 240 2400 1106"/><circle cx="1200" cy="480" r="240"/><circle cx="1200" cy="480" r="480"/></svg></div>
+<div id="strip" hidden></div>
+
+<header class="top" id="top">
+  <h1 class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M21.500 3.400A13.200 13.200 0 1 0 28.900 20 11 11 0 0 1 21.500 3.400Z"/></svg>مذكرتي</h1>
+  <button class="chip" id="b-find" type="button" aria-label="بحث"><svg class="ic" viewBox="0 0 256 256" width="20" height="20" aria-hidden="true"><path d="M229.660 218.340l-50.070-50.060a88.110 88.110 0 1 0-11.310 11.310l50.060 50.070a8 8 0 0 0 11.320-11.320ZM40 112a72 72 0 1 1 72 72 72.080 72.080 0 0 1-72-72Z"/></svg><span class="lb">بحث</span><kbd>Ctrl K</kbd></button>
+  <button class="chip" id="b-user" type="button" aria-label="الحساب والمزامنة"></button>
+  <button class="chip sq" id="b-set" type="button" aria-label="الإعدادات"></button>
+</header>
+
+<main class="desk" id="desk">
+  <div id="shelves"></div>
+  <aside id="side" aria-label="المهام والمؤقت"></aside>
+</main>
+
+<!-- واجهة الدروس: القائمة يمين، والدرس بالوسط، والمهم والكلمات يسار -->
+<section class="ws" id="ws" aria-label="دروس الكتاب" hidden>
+  <header class="ws-top">
+    <button class="chip" id="w-back" type="button" aria-label="ارجع للكتب"><i data-ic="back"></i><span class="lb">الكتب</span></button>
+    <button class="ws-bk" id="w-book" type="button" title="اسم الكتاب وشكله"><i class="fd-b"></i><b></b></button>
+    <div class="st-a">
+      <button class="chip sq" id="w-undo" type="button" aria-label="تراجع" title="تراجع (Ctrl Z)"><i data-ic="undo"></i></button>
+      <button class="chip sq" id="w-redo" type="button" aria-label="إعادة" title="إعادة (Ctrl Y)"><i data-ic="redo"></i></button>
+      <button class="chip sq wide" id="w-find" type="button" aria-label="بحث" title="بحث (Ctrl K)"><i data-ic="search"></i></button>
+      <button class="chip sq" id="w-time" type="button" aria-label="مؤقت المذاكرة" title="مؤقت المذاكرة"><i data-ic="timer"></i><span class="lb2"></span></button>
+      <button class="chip sq wide" id="w-focus" type="button" aria-label="تركيز: أخفِ الجوانب" title="تركيز"><i data-ic="focus"></i></button>
+      <button class="chip sq" id="w-side" type="button" aria-label="المهم وكلماتي" title="المهم وكلماتي"><i data-ic="hl"></i></button>
+      <button class="chip go" id="w-open" type="button"><i data-ic="bookf"></i><span><span class="lg">اعرض </span>الدفتر</span></button>
+    </div>
+  </header>
+  <aside class="ws-l" aria-label="الدروس">
+    <header><h2>الدروس <small id="w-n"></small></h2><button class="chip" id="w-add" type="button"><i data-ic="plus"></i>درس</button></header>
+    <div class="ls-l" id="w-list"></div>
+  </aside>
+  <div class="ws-m">
+    <div class="ws-pp">
+      <div class="ws-bar" id="w-bar" role="toolbar" aria-label="التنسيق"></div>
+      <div class="ws-s" id="w-scr">
+        <article class="doc" id="w-doc">
+          <textarea class="ttl-i" id="w-title" rows="1" maxlength="140" placeholder="عنوان الدرس" aria-label="عنوان الدرس" dir="auto" spellcheck="false" enterkeyhint="next"></textarea>
+          <div class="meta" id="w-meta"><span id="w-day"></span><span id="w-words"></span><span id="w-read"></span><button type="button" id="w-st" aria-haspopup="menu"><i></i><span></span></button></div>
+          <div class="ed" contenteditable="true" role="textbox" aria-multiline="true" aria-label="نص الدرس" dir="rtl" spellcheck="false"></div>
+          <div class="starts"><p>اكتب هنا، أو اكتب <kbd>/</kbd> وتطلع لك الأدوات. وتقدر تبدأ بقالب:</p><div id="w-tpl"></div></div>
+          <div class="tail"></div>
+        </article>
+        <div class="nols"><p>ما فيه دروس للحين.</p><button class="btn p" id="w-add2" type="button">أضف أول درس</button></div>
+      </div>
+    </div>
+  </div>
+  <div class="ws-shade" id="w-shade"></div>
+  <aside class="ws-p" id="w-panel" aria-label="المهم وكلماتي">
+    <div class="pens" id="w-pens" role="toolbar" aria-label="أقلام تحديد المهم"></div>
+    <div class="pt" id="w-tabs" role="group" aria-label="وش يطلع باللوحة"></div>
+    <div class="pb" id="w-pbody"></div>
+    <button class="btn go" id="w-cards" type="button" hidden><i data-ic="cards"></i><span></span></button>
+  </aside>
+</section>
+
+<section class="stage" id="stage" aria-label="الدفتر المفتوح" hidden>
+  <div class="st-top">
+    <button class="chip" id="b-back" type="button" aria-label="اقفل الدفتر وارجع للدروس"><i data-ic="back"></i><span class="lb">الدروس</span></button>
+    <b class="st-name" id="st-name"></b>
+    <div class="st-a">
+      <button class="chip sq" id="b-undo" type="button" aria-label="تراجع" title="تراجع (Ctrl Z)"><i data-ic="undo"></i></button>
+      <button class="chip sq" id="b-redo" type="button" aria-label="إعادة" title="إعادة (Ctrl Y)"><i data-ic="redo"></i></button>
+      <button class="chip go" id="b-edit" type="button" title="افتح الدرس وعدّل عليه"><i data-ic="pencil"></i><span class="wide">عدّل الدرس</span></button>
+      <button class="chip" id="b-rev" type="button" title="راجع الكلمات المغطّاة"><i data-ic="tape"></i><span class="wide">مراجعة</span></button>
+      <button class="chip sq" id="b-time" type="button" aria-label="مؤقت المذاكرة" title="مؤقت المذاكرة"><i data-ic="timer"></i><span class="lb2"></span></button>
+      <button class="chip sq wide" id="b-find2" type="button" aria-label="بحث" title="بحث (Ctrl K)"><i data-ic="search"></i></button>
+      <button class="chip sq" id="b-zoom" type="button" aria-label="تكبير الصفحة" title="تكبير"><i data-ic="zoomin"></i></button>
+      <button class="chip sq" id="b-more" type="button" aria-label="خيارات الصفحة" title="خيارات الصفحة"><i data-ic="dots"></i></button>
+    </div>
+  </div>
+  <div class="dock" id="dock" role="toolbar" aria-label="الأدوات"></div>
+  <div class="insp" id="insp" role="region" aria-label="خصائص الأداة"></div>
+  <nav class="st-nav" aria-label="الصفحات">
+    <button class="chip sq" id="b-prev" type="button" aria-label="الصفحة السابقة"><i data-ic="prev"></i></button>
+    <button class="chip pg-b" id="pg" type="button" title="الفهرس"><b id="pg-now"></b><span id="pg-of"></span></button>
+    <button class="chip sq" id="b-next" type="button" aria-label="الصفحة التالية"><i data-ic="next"></i></button>
+  </nav>
+</section>
+
+<div id="welcome" hidden></div>
+<input type="file" id="pick-img" accept="image/*" multiple hidden>
+<input type="file" id="pick-json" accept=".json,application/json" hidden>
+<noscript><p style="padding:40px;color:#fff">الموقع يحتاج JavaScript عشان يفتح دفاترك.</p></noscript>
+
+<!-- الترتيب مهم: الأدوات، التخزين، الصفحة، الدفتر، الدروس، المميزات، وبعدها التشغيل -->
+<script defer src="js/util.js"></script>
+<script defer src="js/icons.js"></script>
+<script defer src="js/ui.js"></script>
+<script defer src="js/db.js"></script>
+<script defer src="js/store.js"></script>
+<script defer src="js/flow.js"></script>
+<script defer src="js/page.js"></script>
+<script defer src="js/cover.js"></script>
+<script defer src="js/stage.js"></script>
+<script defer src="js/flip.js"></script>
+<script defer src="js/editor.js"></script>
+<script defer src="js/objects.js"></script>
+<script defer src="js/ink.js"></script>
+<script defer src="js/voice.js"></script>
+<script defer src="js/lesson.js"></script>
+<script defer src="js/review.js"></script>
+<script defer src="js/timer.js"></script>
+<script defer src="js/tools.js"></script>
+<script defer src="js/translate.js"></script>
+<script defer src="js/words.js"></script>
+<script defer src="js/bar.js"></script>
+<script defer src="js/panel.js"></script>
+<script defer src="js/find.js"></script>
+<script defer src="js/print.js"></script>
+<script defer src="js/desk.js"></script>
+<script defer src="js/migrate.js"></script>
+<script defer src="js/cloud.js"></script>
+<script defer src="js/sample.js"></script>
+<script defer src="js/app.js"></script>
+</body>
+</html>
