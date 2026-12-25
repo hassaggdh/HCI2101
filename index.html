@@ -2,10 +2,15 @@
 <html lang="ar" dir="rtl" data-theme="light" data-mat="green">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-visual">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <title>مذكرتي</title>
 <meta name="description" content="كتاب لكل مادة: تكتب دروسك وتترجمها وتحدد المهم، وبعدها تقلبها كدفتر حقيقي.">
 <meta name="theme-color" content="#1d6b5a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="مذكرتي">
+<meta name="format-detection" content="telephone=no">
 <meta property="og:title" content="مذكرتي">
 <meta property="og:description" content="كتاب لكل مادة: تكتب دروسك وتترجمها وتحدد المهم، وبعدها تقلبها كدفتر حقيقي.">
 <link rel="icon" href="art/icon.svg" type="image/svg+xml">
@@ -56,7 +61,7 @@
     </div>
   </header>
   <aside class="ws-l" aria-label="الدروس">
-    <header><h2>الدروس <small id="w-n"></small></h2><button class="chip" id="w-add" type="button"><i data-ic="plus"></i>درس</button></header>
+    <header><h2>الدروس <small id="w-n"></small></h2><button class="chip" id="w-rvw" type="button" hidden><i data-ic="cards"></i><span></span></button><button class="chip" id="w-add" type="button"><i data-ic="plus"></i><span>درس<span class="xl"> جديد</span></span></button></header>
     <div class="ls-l" id="w-list"></div>
   </aside>
   <div class="ws-m">
@@ -64,14 +69,17 @@
       <div class="ws-bar" id="w-bar" role="toolbar" aria-label="التنسيق"></div>
       <div class="ws-s" id="w-scr">
         <article class="doc" id="w-doc">
-          <textarea class="ttl-i" id="w-title" rows="1" maxlength="140" placeholder="عنوان الدرس" aria-label="عنوان الدرس" dir="auto" spellcheck="false" enterkeyhint="next"></textarea>
+          <div class="ttl-w" id="w-ttl"><textarea class="ttl-i" id="w-title" rows="1" maxlength="140" placeholder="عنوان الدرس" aria-label="عنوان الدرس" dir="auto" spellcheck="false" enterkeyhint="next"></textarea></div>
           <div class="meta" id="w-meta"><span id="w-day"></span><span id="w-words"></span><span id="w-read"></span><button type="button" id="w-st" aria-haspopup="menu"><i></i><span></span></button></div>
           <div class="ed" contenteditable="true" role="textbox" aria-multiline="true" aria-label="نص الدرس" dir="rtl" spellcheck="false"></div>
           <div class="starts"><p>اكتب هنا، أو اكتب <kbd>/</kbd> وتطلع لك الأدوات. وتقدر تبدأ بقالب:</p><div id="w-tpl"></div></div>
+          <nav class="nx" id="w-nx" aria-label="الدرس الجاي واللي قبله"></nav>
           <div class="tail"></div>
         </article>
         <div class="nols"><p>ما فيه دروس للحين.</p><button class="btn p" id="w-add2" type="button">أضف أول درس</button></div>
       </div>
+      <!-- الجوال: وأنت تقرأ تطلع هذي، وأول ما تكتب يصير مكانها شريط التنسيق -->
+      <nav class="ws-rb" id="w-rb" aria-label="أدوات الدرس"></nav>
     </div>
   </div>
   <div class="ws-shade" id="w-shade"></div>
@@ -114,6 +122,7 @@
 
 <!-- الترتيب مهم: الأدوات، التخزين، الصفحة، الدفتر، الدروس، المميزات، وبعدها التشغيل -->
 <script defer src="js/util.js"></script>
+<script defer src="js/screen.js"></script>
 <script defer src="js/icons.js"></script>
 <script defer src="js/ui.js"></script>
 <script defer src="js/db.js"></script>
@@ -123,6 +132,7 @@
 <script defer src="js/cover.js"></script>
 <script defer src="js/stage.js"></script>
 <script defer src="js/flip.js"></script>
+<script defer src="js/gest.js"></script>
 <script defer src="js/editor.js"></script>
 <script defer src="js/objects.js"></script>
 <script defer src="js/ink.js"></script>

@@ -43,12 +43,32 @@
     const p = M.S.pages[t.id], d = h('div'); d.innerHTML = p.html; const li = $$('ul.todo > li', d)[t.k]; if (!li) return; li.classList.toggle('done'); if (!li.className) li.removeAttribute('class'); p.html = d.innerHTML; M.store.page(p);
   }
 
+  /* ورقة المهام: على طرف المكتب، وبالجوال تطلع من تحت */
+  function paper(max, after = D.side, go = () => {}) {
+    const L = todos(), left = L.filter((t) => !t.done), done = L.length - left.length, note = h('section.stk', { 'aria-label': 'المهام' }, h('i.tape', { data: { c: 'b' } }), h('h2', 'مهامي'));
+    if (!left.length) note.append(h('p', L.length ? 'خلصتها كلها.' : 'اكتب [] ومسافة بأي درس، وتطلع المهمة هنا.'));
+    else {
+      const u = h('ul'); for (const t of left.slice(0, max)) { const li = h('li', h('button.ck', { type: 'button', role: 'checkbox', 'aria-checked': 'false', 'aria-label': 'خلصت: ' + t.t, onclick: () => { li.classList.add('ok'); tick(t); setTimeout(after, 520); } }), h('button.tt', { type: 'button', dir: 'auto', title: `${t.b.title}، ${(M.store.lesson(t.b, t.l) || {}).t || ''}`, onclick: () => { go(); M.app.openBook(t.b, { lesson: t.l, q: t.t }); } }, t.t), h('i.dot', { style: { background: t.b.color } })); u.append(li); }
+      note.append(u); if (left.length > max) note.append(h('p.mr', `وباقي ${M.n(left.length - max, ['مهمة وحدة', 'مهمتين', 'مهام', 'مهمة'])}`));
+    }
+    if (done && left.length) note.append(h('p.mr', `خلصت ${M.ar(done)} من ${M.ar(L.length)}`));
+    return note;
+  }
+  /* الجوال: مهامك والمؤقت بأول الشاشة، بدل ما تنزل لهم تحت الكتب */
+  function quick() {
+    const n = todos().filter((t) => !t.done).length, X = M.timer, off = X.state.ph === 'off';
+    return h('div.qk', h('button', { type: 'button', onclick: tasks }, h('i', { html: M.ic('check', 21) }), 'مهامي', n ? h('b', M.ar(n)) : null), h('button' + (off ? '' : '.on'), { type: 'button', onclick: () => { const d = M.sheet(h('div.tms', X.dial(), week()), { cls: 'time', title: 'جلسة مذاكرة' }); d.classList.add('small'); } }, h('i', { html: M.ic('timer', 21) }), h('span', off ? 'جلسة مذاكرة' : M.clock(X.left()))));
+  }
+  function tasks() { const d = M.sheet(h('div'), { cls: 'tasks', label: 'مهامي', onclose: () => D.side() }), box = $('.sh-b', d), fill = () => box.replaceChildren(paper(60, fill, () => d.close())); fill(); }
+  function week() { const wk = M.timer.week(), tot = wk.reduce((a, [, m]) => a + m, 0), mx = Math.max(60, ...wk.map(([, m]) => m)); return tot ? h('div.wk', h('p', 'هذا الأسبوع ', h('b', M.minutes(tot))), h('div.wb', wk.map(([d, m]) => h('span', { title: `${M.day(d)}: ${M.minutes(m)}` }, h('i', { style: { height: Math.max(m ? 8 : 3, (m / mx) * 100) + '%' } }), h('small', 'حنثرخجس'[new Date(d).getDay()]))))) : null; }
+
   const D = (M.desk = {
     todos,
     draw() {
       if (!main) return; const st = M.store, shelves = st.shelves(), loose = st.books(null), all = st.books();
       const rec = all.map((b) => [b, lastOf(b)]).filter(([b, l]) => l && st.lesson(b, l.id)).sort((a, b) => b[1].t - a[1].t)[0], y = scrollY;
       const out = [];
+      out.push(quick());
       if (M.cloud.waiting && !all.length) out.push(h('p.desk-w', h('i.spin'), 'نجيب كتبك من حسابك'));
       if (rec) { const [b, l] = rec, x = st.lesson(b, l.id); out.push(h('button.cont', { type: 'button', onclick: () => M.app.openBook(b, { lesson: x.id }) }, h('i.ct-b', { style: { '--cover': b.color } }), h('span', 'كمّل ', h('b', x.t || 'آخر درس'), ' من ', h('b', b.title)), h('i', { html: M.ic('next', 18) }))); }
       if (all.some((b) => b.demo)) out.push(h('div.demo', h('span', 'الكتب هذي أمثلة عشان تشوف كيف يشتغل المكان.'), h('button', { type: 'button', onclick: () => { for (const b of all.filter((x) => x.demo)) st.erase(b); D.draw(); } }, 'شيلها وابدأ من جديد')));
@@ -59,17 +79,9 @@
       main.replaceChildren(...out); D.size(); scrollTo(0, y); D.side();
     },
     side() {
-      const L = todos(), left = L.filter((t) => !t.done), done = L.length - left.length;
-      const note = h('section.stk', { 'aria-label': 'المهام' }, h('i.tape', { data: { c: 'b' } }), h('h2', 'مهامي'));
-      if (!left.length) note.append(h('p', L.length ? 'خلصتها كلها.' : 'اكتب [] ومسافة بأي درس، وتطلع المهمة هنا.'));
-      else {
-        const u = h('ul'); for (const t of left.slice(0, 7)) { const li = h('li', h('button.ck', { type: 'button', role: 'checkbox', 'aria-checked': 'false', 'aria-label': 'خلصت: ' + t.t, onclick: () => { li.classList.add('ok'); tick(t); setTimeout(D.side, 520); } }), h('button.tt', { type: 'button', dir: 'auto', title: `${t.b.title}، ${(M.store.lesson(t.b, t.l) || {}).t || ''}`, onclick: () => M.app.openBook(t.b, { lesson: t.l, q: t.t }) }, t.t), h('i.dot', { style: { background: t.b.color } })); u.append(li); }
-        note.append(u); if (left.length > 7) note.append(h('p.mr', `وباقي ${M.n(left.length - 7, ['مهمة وحدة', 'مهمتين', 'مهام', 'مهمة'])}`));
-      }
-      if (done && left.length) note.append(h('p.mr', `خلصت ${M.ar(done)} من ${M.ar(L.length)}`));
+      const q = $('.qk', main); if (q) q.replaceWith(quick()); if (M.screen.phone()) return; const note = paper(7);
       let tm = $('.tmr', side); if (!tm) { tm = h('section.tmr', { 'aria-label': 'جلسة المذاكرة' }, M.timer.dial()); }
-      const wk = M.timer.week(), tot = wk.reduce((a, [, m]) => a + m, 0), mx = Math.max(60, ...wk.map(([, m]) => m)); let bars = $('.wk', tm); if (bars) bars.remove();
-      if (tot) tm.append(h('div.wk', h('p', 'هذا الأسبوع ', h('b', M.minutes(tot))), h('div.wb', wk.map(([d, m]) => h('span', { title: `${M.day(d)}: ${M.minutes(m)}` }, h('i', { style: { height: Math.max(m ? 8 : 3, (m / mx) * 100) + '%' } }), h('small', 'حنثرخجس'[new Date(d).getDay()]))))));
+      let bars = $('.wk', tm); if (bars) bars.remove(); bars = week(); if (bars) tm.append(bars);
       if (!tm.isConnected) side.replaceChildren(note, tm); else { const o = $('.stk', side); o ? o.replaceWith(note) : side.prepend(note); }
     },
     /* كل الكتب بنفس العرض، فنحسب التصغير مرة وحدة */
@@ -88,7 +100,7 @@
         { ic: 'copy', label: 'انسخه', fn: () => { M.store.copyBook(b); D.draw(); } },
         { ic: 'print', label: 'اطبعه أو احفظه PDF', fn: () => M.print$.open(b) }, '-',
         { ic: 'trash', danger: true, label: 'احذفه', fn: () => D.del(b) },
-      ].filter(Boolean), xy);
+      ].filter(Boolean), { ...xy, title: b.title });
     },
     del(b) { M.store.trash(b); D.draw(); M.toast(`انحذف «${b.title}»، ويبقى بالمحذوفات ٣٠ يوم`, 7000, { label: 'تراجع', fn: () => { M.store.restore(b); D.draw(); } }); },
     trash() {
@@ -98,8 +110,8 @@
 
     setup() {
       main = $('#shelves'); side = $('#side');
-      addEventListener('resize', D.size);
-      M.on('ws-closed', D.draw); M.on('remote', () => { if (!M.stage.book && !M.ws.book) D.draw(); }); M.on('book-look', () => {});
+      addEventListener('resize', () => { D.size(); if (!M.screen.phone() && !side.firstChild) D.side(); }); M.on('unlock', D.size);
+      M.on('ws-closed', D.draw); M.on('tick', () => { const b = $('.qk button:last-child', main); if (!b || M.screen.locked) return; const X = M.timer, off = X.state.ph === 'off'; b.classList.toggle('on', !off); const t = off ? 'جلسة مذاكرة' : M.clock(X.left()); if (b.lastChild.textContent !== t) b.lastChild.textContent = t; }); M.on('remote', () => { if (!M.stage.book && !M.ws.book) D.draw(); }); M.on('book-look', () => {});
       const find = (e) => { const n = e.target.closest('.nb[data-id]'); return n && [n, M.S.books[n.dataset.id]]; };
       const open = (b) => M.app.openBook(b);
       main.addEventListener('click', (e) => { const f = find(e); if (!f || performance.now() < quiet) return; if (e.target.closest('.nb-o')) return M.app.openNote(f[1]); if (e.target.closest('.nb-m')) return D.menu(f[1], e.target.closest('.nb-m')); open(f[1]); });

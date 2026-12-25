@@ -79,8 +79,9 @@
         M.hist.run(M.stage.book, [page.id], () => { if (M.store.blank(page)) page.at = Date.now(); page.ink = [...page.ink, thin(t.s)]; M.store.page(page); });
         I.fit(el); M.page.hint(el, M.stage.book, page); M.emit('edited');
       };
-      root.addEventListener('pointerup', up);
-      root.addEventListener('pointercancel', (e) => { if (cur && e.pointerId === cur.id) { const t = cur; cur = null; if (t.k === 'eraser') t.page.ink = t.before; I.fit(t.el); } });
+      const drop = () => { if (!cur) return; const t = cur; cur = null; if (t.k === 'eraser') t.page.ink = t.before; I.fit(t.el); };
+      root.addEventListener('pointerup', up); root.addEventListener('pointercancel', (e) => { if (cur && e.pointerId === cur.id) drop(); });
+      M.on('pinch', drop);   // نزل إصبع ثاني: كان يبي يكبّر، مو يرسم
     },
   });
 

@@ -7,7 +7,7 @@
 'use strict';
 {
   const { $, $$, h, clamp } = M, T = M.store, STAT = ['ما ذاكرته', 'أذاكره', 'متقنه'];
-  let el, list, scr, title, ed, doc, last = '', cost = 0, tt = 0;
+  let el, list, scr, title, ed, doc, last = '', cost = 0, tt = 0, pen = false, back$ = () => {};   // pen: بوضع الكتابة
 
   const W = (M.ws = {
     book: null, id: null, state: 'shut', STAT,
@@ -29,19 +29,20 @@
       clearTimeout(tt); tt = setTimeout(() => { if (!W.book) return; W.meta(); M.emit('doc', e); }, 160);
       hint(); M.emit('doc-now', e);
     },
-    /* لوحة مفاتيح الجوال: شريط التنسيق يطلع فوقها، والسطر يبقى ظاهر */
-    view() {
-      const v = window.visualViewport; if (!v || W.state !== 'open') return; const gap = Math.max(0, innerHeight - v.height - v.offsetTop), kb = gap > 120;
-      el.classList.toggle('kb', kb); el.style.setProperty('--kb', Math.round(gap) + 'px');
-      if (!kb || document.activeElement !== ed) return; const q = M.caret.rect(); if (q) { const lo = v.offsetTop + v.height - 86; if (q.bottom > lo) scr.scrollTop += q.bottom - lo + 20; }
+    /* السطر اللي تكتب فيه يبقى ظاهر. ما ننزّل الدرس إلا لو طلع المؤشر برا الورقة، وبأقل مسافة. open: لوحة المفاتيح توها انفتحت */
+    view(open) {
+      if (W.state !== 'open' || document.activeElement !== ed) return; const q = M.caret.rect(); if (!q) return; const r = scr.getBoundingClientRect(), low = r.bottom - 10, top = r.top + 6;
+      if (q.bottom > low) scr.scrollTop += q.bottom - low + (open ? r.height * 0.3 : 6); else if (q.top < top) scr.scrollTop -= top - q.top + (open ? r.height * 0.15 : 6);
     },
+    /* باللمس الدرس للقراءة لين تضغط على سطر أو على «اكتب». فالتحديد والتلوين ما يفتح لوحة المفاتيح */
+    write(on = true) { pen = on; if (on || !M.screen.finger) ed.removeAttribute('inputmode'); else ed.inputMode = 'none'; el.classList.toggle('typing', on && document.activeElement === ed); },
 
     /* ---------- فتح الكتاب ---------- */
     async open(b, o = {}) {
       if (W.state !== 'shut') { if (W.book === b) { if (o.lesson) W.show(o.lesson, o); return; } await W.close({ quiet: true }); }
       W.book = b; W.state = 'moving'; if (M.hist.of !== b.id) M.hist.clear(b.id);
       const p = M.pref.get('les.' + b.id, {}), id = (o.lesson && T.lesson(b, o.lesson) ? o.lesson : null) || (T.lesson(b, p.id) ? p.id : null) || (b.lessons[0] && b.lessons[0].id);
-      el.hidden = false; document.body.classList.add('in-ws'); look(); el.classList.toggle('pick', !o.lesson && b.lessons.length > 1);
+      el.hidden = false; document.body.classList.add('in-ws'); M.screen.lock(true); look(); W.pick(!o.lesson && b.lessons.length > 1);
       if (id) W.show(id, { ...o, y: o.lesson || o.q ? 0 : p.y || 0, quiet: true }); else W.none();
       M.emit('ws-open', b); if (!o.still) M.route.go(1, b, W.at()); else M.route.set(1, b, W.at());
       if (o.from && !M.still()) await grow(o.from);
@@ -52,7 +53,7 @@
       if (W.state !== 'open') return; W.keep(); M.emit('settle'); if (document.activeElement && el.contains(document.activeElement)) document.activeElement.blur();
       const b = W.book; W.state = 'moving'; M.emit('ws-closing', b); M.menuClose();
       if (!o.quiet && !M.still()) { el.classList.add('out'); await M.wait(190); }
-      W.book = null; W.id = null; last = ''; ed.replaceChildren(); el.hidden = true; el.classList.remove('out', 'focus', 'pick'); document.body.classList.remove('in-ws'); W.state = 'shut';
+      W.book = null; W.id = null; last = ''; ed.replaceChildren(); el.hidden = true; el.classList.remove('out', 'focus', 'pick'); document.body.classList.remove('in-ws'); W.state = 'shut'; back$(); if (!o.keep) M.screen.lock(false);
       M.emit('ws-closed', b);
     },
     keep() { if (W.book && W.id) M.pref.set('les.' + W.book.id, { id: W.id, y: Math.round(scr.scrollTop), t: Date.now() }); },
@@ -62,12 +63,14 @@
     show(id, o = {}) {
       const b = W.book, l = b && T.lesson(b, id); if (!l) return;
       if (W.id && W.id !== id) { W.keep(); M.emit('settle'); M.hist.close(); }
-      el.classList.remove('empty'); if (!o.quiet) el.classList.remove('pick'); if (W.id !== id || o.force) { W.id = id; fill(); scr.scrollTop = o.y || 0; }
-      else fit();
+      el.classList.remove('empty'); if (!o.quiet) W.pick(false); if (W.id !== id && !o.focus && M.screen.finger && document.activeElement === ed) ed.blur(); if (W.id !== id || o.force) { W.id = id; fill(); scr.scrollTop = o.y || 0; }
       if (!o.quiet) M.route.set(1, b, W.at());
       W.draw(); W.meta(); M.emit('lesson', l);
-      if (o.q) setTimeout(() => M.find.flash(o.q), 80); if (o.focus) { if (l.t) M.caret.edge(ed, true); else title.focus({ preventScroll: true }); }
+      if (o.q) setTimeout(() => M.find.flash(o.q), 80); if (o.focus) { if (l.t) { W.write(); M.caret.edge(ed, true); } else title.focus({ preventScroll: true }); }
     },
+    /* الجوال: القائمة والدرس كل واحد شاشة. وزر الرجوع يطلعك من الدرس للقائمة أول */
+    pick(on) { el.classList.toggle('pick', on); back$(); back$ = () => {}; if (!on && M.screen.phone() && W.book && W.book.lessons.length > 1) back$ = M.onBack(() => { if (W.state === 'open' && !el.classList.contains('pick')) W.leave(); }); },
+    leave() { M.screen.hide(); W.keep(); W.pick(true); W.draw(); },
     none() { W.id = null; last = ''; title.value = ''; ed.replaceChildren(); el.classList.add('empty'); W.draw(); M.emit('lesson', null); },
     add(o = {}) {
       const b = W.book; if (!b) return; M.emit('settle'); let l;
@@ -99,8 +102,9 @@
     /* ---------- الرسم ---------- */
     draw() {
       const b = W.book; if (!b) return;
-      $('#w-n').textContent = b.lessons.length ? M.ar(b.lessons.length) : '';
+      $('#w-n').textContent = b.lessons.length ? M.ar(b.lessons.length) : ''; if (M.screen.phone() && el.classList.contains('pick')) { const c = M.cards.count(b), r = $('#w-rvw'); r.hidden = !c; $('span', r).textContent = `راجع ${M.n(c, ['بطاقة', 'بطاقتين', 'بطاقات', 'بطاقة'])}`; }
       list.replaceChildren(...b.lessons.map((l, i) => row(l, i)));
+      const n = W.at(), nx = $('#w-nx'), go = (l, t, cls) => l && h('button' + cls, { type: 'button', onclick: () => { W.show(l.id); scr.scrollTop = 0; } }, h('small', t), h('b', { dir: 'auto' }, l.t || 'بدون عنوان')); nx.replaceChildren(...[go(b.lessons[n + 1], 'الدرس الجاي', '.nx-n'), go(b.lessons[n - 1], 'اللي قبله', '.nx-p')].filter(Boolean));
       const on = $('.ls[aria-current=true]', list); if (on) { const r = on.getBoundingClientRect(), q = list.getBoundingClientRect(); if (r.top < q.top || r.bottom > q.bottom) on.scrollIntoView({ block: 'nearest' }); }
     },
     row() { const l = W.lesson, e = l && $(`.ls[data-id="${l.id}"]`, list); if (e) e.replaceWith(row(l, W.at())); },
@@ -122,15 +126,15 @@
     setup() {
       el = $('#ws'); list = $('#w-list'); scr = $('#w-scr'); doc = $('#w-doc'); title = $('#w-title'); ed = $('.ed', doc);
       M.editor.bind(doc); M.voice.bind(doc);
-      $('#w-back').addEventListener('click', () => (innerWidth < 760 && !el.classList.contains('pick') && W.book.lessons.length ? el.classList.add('pick') : M.app.desk()));
-      $('#w-open').addEventListener('click', () => M.app.openNote(W.book)); $('#w-add').addEventListener('click', () => W.add()); $('#w-add2').addEventListener('click', () => W.add());
+      $('#w-back').addEventListener('click', () => (M.screen.phone() && !el.classList.contains('pick') && W.book.lessons.length ? W.leave() : M.app.desk()));
+      $('#w-open').addEventListener('click', () => M.app.openNote(W.book)); $('#w-add').addEventListener('click', () => W.add()); $('#w-rvw').addEventListener('click', () => M.cards.open(W.book, null)); $('#w-add2').addEventListener('click', () => W.add());
       $('#w-book').addEventListener('click', () => M.app.editBook(W.book));
       $('#w-st').addEventListener('click', (e) => { const l = W.lesson; M.menu(e.currentTarget, STAT.map((t, i) => ({ ic: ['dash', 'half', 'ok'][i], label: t, on: (l.st || 0) === i, fn: () => W.status(l.id, i) }))); });
       $('#w-focus').addEventListener('click', () => { const on = el.classList.toggle('focus'); $('#w-focus').innerHTML = M.ic(on ? 'unfocus' : 'focus', 20); });
 
       /* العنوان */
       title.addEventListener('input', () => { const l = W.lesson; if (!l) return; const v = title.value.replace(/\s*\n\s*/g, ' '); if (v !== title.value) title.value = v; fit(); if (M.hist.fresh('T' + l.id)) M.emit('settle'); M.hist.type(W.book, 'T' + l.id, W.pids()); l.t = v.trim(); l.up = Date.now(); T.book(W.book); W.row(); rename(); });
-      title.addEventListener('keydown', (e) => { if (e.key === 'Enter' || (e.key === 'ArrowDown' && title.selectionStart >= title.value.length)) { e.preventDefault(); M.caret.edge(ed, false); } });
+      title.addEventListener('keydown', (e) => { if (e.key === 'Enter' || (e.key === 'ArrowDown' && title.selectionStart >= title.value.length)) { e.preventDefault(); W.write(); M.caret.edge(ed, false); } });
       title.addEventListener('blur', () => { rename.now(); M.hist.close(); });
       doc.addEventListener('keydown', (e) => { if (e.target !== ed || (e.key !== 'Backspace' && e.key !== 'ArrowUp')) return; const f = ed.firstElementChild, s = getSelection(); if (!s.isCollapsed || !f || !f.contains(s.focusNode)) return; const r = document.createRange(); r.selectNodeContents(ed); r.setEnd(s.focusNode, s.focusOffset); if (r.toString() || (e.key === 'Backspace' && !f.matches('p'))) return; e.preventDefault(); title.focus(); title.setSelectionRange(title.value.length, title.value.length); });
 
@@ -139,13 +143,22 @@
       list.addEventListener('contextmenu', (e) => { const r = e.target.closest('.ls'); if (r) { e.preventDefault(); menu(r.dataset.id, null, { x: e.clientX, y: e.clientY }); } });
       sort();
 
-      /* الضغط تحت آخر سطر يحط المؤشر بآخر الدرس */
-      scr.addEventListener('pointerdown', (e) => { if (e.button || (e.target !== scr && e.target !== doc && !e.target.closest('.tail'))) return; e.preventDefault(); const z = ed.lastElementChild; if (z && !z.matches('p')) M.editor.edit(() => ed.append(h('p', h('br'))), ed); M.caret.edge(ed, true); });
+      /* الضغط تحت آخر سطر يحط المؤشر بآخر الدرس. باللمس ننتظر لمسة كاملة، عشان ما ينفتح الكيبورد وأنت تنزل بالدرس */
+      const under = (e) => e.target === scr || e.target === doc || e.target.closest('.tail'), end = () => { const z = ed.lastElementChild; if (z && !z.matches('p')) M.editor.edit(() => ed.append(h('p', h('br'))), ed); M.caret.edge(ed, true); };
+      scr.addEventListener('pointerdown', (e) => { if (e.button || e.pointerType === 'touch' || !under(e)) return; e.preventDefault(); end(); });
+      scr.addEventListener('click', (e) => { if (!M.screen.finger || !under(e) || !W.lesson) return; W.write(); end(); });
+      /* لمسة قصيرة على سطر = اكتب هنا. وضغطة مطوّلة = حدّد، وتبقى لوحة المفاتيح مقفولة */
+      let tap = null; const far = (t) => Math.hypot(t.clientX - tap.x, t.clientY - tap.y) > 10;
+      doc.addEventListener('touchstart', (e) => { const t = e.touches[0]; tap = e.touches.length === 1 ? { x: t.clientX, y: t.clientY, at: performance.now(), some: !getSelection().isCollapsed } : null; }, { passive: true });
+      doc.addEventListener('touchmove', (e) => { if (tap && far(e.touches[0])) tap = null; }, { passive: true });
+      doc.addEventListener('touchend', (e) => { const k = tap; tap = null; if (!k || pen || k.some || e.defaultPrevented || performance.now() - k.at > 420 || !e.target.closest('.ed') || e.target.closest('figure,.vo,a')) return; if (M.words.tap({ clientX: k.x, clientY: k.y })) return e.preventDefault(); W.write(); });
+      /* دخل المؤشر أو طلع: شريط التنسيق يطلع مع الكتابة بس */
+      const mode = () => { const on = document.activeElement === ed; if (!on && pen) W.write(false); else el.classList.toggle('typing', on && (pen || !M.screen.finger)); };
+      doc.addEventListener('focusin', mode); doc.addEventListener('focusout', () => setTimeout(mode, 90)); ed.addEventListener('input', () => { if (!pen && M.screen.finger && !M.editor.busy && !M.dictate.on) W.write(); }); M.on('hand', () => { if (document.activeElement !== ed) W.write(false); });
       /* صورة تنرمي على الدرس تنزل مكان المؤشر */
       scr.addEventListener('dragover', (e) => { if ([...(e.dataTransfer.types || [])].includes('Files')) { e.preventDefault(); const c = document.caretRangeFromPoint && document.caretRangeFromPoint(e.clientX, e.clientY); if (c && ed.contains(c.startContainer)) { ed.focus({ preventScroll: true }); getSelection().removeAllRanges(); getSelection().addRange(c); } } });
       scr.addEventListener('drop', async (e) => { const fs = [...(e.dataTransfer.files || [])].filter((f) => /^image\//.test(f.type)); if (!fs.length) return; e.preventDefault(); for (const f of fs) await M.editor.picture(f); });
       let raf = 0; scr.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; el.classList.toggle('down', scr.scrollTop > 6); M.emit('ws-scroll'); }); }, { passive: true });
-      addEventListener('resize', () => W.book && fit()); if (window.visualViewport) visualViewport.addEventListener('scroll', () => W.view());
 
       M.on('hist-applied', ({ e }) => { if (!W.book || W.book.id !== e.b || M.stage.book) return; back(); });
       M.on('book-look', (b) => { if (W.book && W.book.id === b.id) look(); }); M.on('lessons', () => { if (W.book) W.draw(); });
@@ -157,9 +170,10 @@
   /* العنوان جزء من أول صفحة، فتغييره يعيد توزيع الدرس */
   let named = 0; const rename = () => { clearTimeout(named); named = setTimeout(rename.now, 500); }; rename.now = () => { if (!named) return; clearTimeout(named); named = 0; if (W.book && W.lesson) { last = W.html(); T.write(W.book, W.id, last); T.book(W.book); } }; rename.flush = rename.now;
 
-  const fit = () => { title.style.height = 'auto'; title.style.height = title.scrollHeight + 'px'; };
+  /* ارتفاع العنوان من نسخة مخفية وراه، فما ينكمش ويتمدد مع كل حرف */
+  const fit = () => { $('#w-ttl').dataset.v = title.value; };
   function look() { const b = W.book; el.dataset.skin = b.skin; el.style.setProperty('--cover', b.color); $('#w-book b').textContent = b.title; document.title = b.title + ' | مذكرتي'; }
-  function fill() { const b = W.book, l = W.lesson; M.editor.drop(); title.value = l.t; ed.innerHTML = T.read(b, l.id) || '<p><br></p>'; M.page.wet(ed); fit(); last = W.html(); hint(); }
+  function fill() { const b = W.book, l = W.lesson; M.editor.drop(); title.value = l.t; ed.innerHTML = T.read(b, l.id) || '<p><br></p>'; M.page.wet(ed); fit(); if (document.activeElement !== ed) W.write(false); last = W.html(); hint(); }
   function hint() { const e = !/\S/.test(ed.textContent) && !$('figure,.vo,table,li,pre', ed); doc.classList.toggle('blank', e); }
 
   /* بعد التراجع: نعيد رسم الدرس والمؤشر يرجع لمكان التغيير */
@@ -188,7 +202,7 @@
       others.length ? { ic: 'books', label: 'انقله لكتاب ثاني', fn: () => M.menu(at, others.map((x) => ({ dot: x.color, label: x.title, fn: () => { M.emit('settle'); T.copyLesson(b, id, x); W.remove(id); M.toast(`انتقل إلى «${x.title}»`); } })), xy) } : null,
       { ic: 'print', label: 'اطبعه أو احفظه PDF', fn: () => M.print$.open(b, null, id) }, '-',
       { ic: 'trash', danger: true, label: 'احذفه', fn: () => W.remove(id) },
-    ], xy);
+    ], { ...xy, title: l.t || 'بدون عنوان' });
   }
 
   /* سحب الدروس: بالماوس مباشرة، وباللمس بعد ضغطة مطوّلة */

@@ -50,8 +50,11 @@
       R.close(); const s = getSelection(), own = !at; q = q.replace(/\s+/g, ' ').trim().slice(0, 3000);
       if (!at) { const L = s.rangeCount ? [...s.getRangeAt(0).getClientRects()].filter((r) => r.width > 1) : []; at = L.length ? { left: L[L.length - 1].left, right: L[0].right, top: L[0].top, bottom: L[L.length - 1].bottom } : { left: innerWidth / 2, right: innerWidth / 2, top: innerHeight / 3, bottom: innerHeight / 3 }; }
       const few = q.split(' ').length <= 5, from = R.lang(q), a = h('div.trc-a', { dir: 'auto' }), m = h('div.trc-m'), b = h('div.trc-b'), el = (R.open = h('div.trc', { role: 'dialog', 'aria-label': 'الترجمة' }, h('div.trc-q', { dir: 'auto' }, h('span', q.length > 180 ? q.slice(0, 180) + '…' : q), h('button.icb', { type: 'button', 'aria-label': 'انطقها', html: M.ic('speak', 20), onclick: () => M.say(q) })), a, m, b));
-      for (const n of ['pointerdown', 'mousedown']) el.addEventListener(n, (x) => x.preventDefault()); document.body.append(el);
-      const place = () => { const r = el.getBoundingClientRect(), y = at.bottom + 10 + r.height < innerHeight - 8 ? at.bottom + 10 : Math.max(8, at.top - r.height - 10); el.style.left = clamp((at.left + at.right) / 2 - r.width / 2, 8, innerWidth - r.width - 8) + 'px'; el.style.top = y + 'px'; };
+      for (const n of ['pointerdown', 'mousedown']) el.addEventListener(n, (x) => x.preventDefault()); const gr = h('i.grip', { 'aria-hidden': 'true' }); el.prepend(gr); M.pull(el, gr, () => R.close()); document.body.append(el);
+      let seen = false; const place = () => {
+        /* الجوال: البطاقة من تحت، ونرفع الدرس لو غطّت على الكلام */
+        if (M.screen.phone()) { if (seen || M.stage.book || !M.ws.scr) return; seen = true; const d = at.bottom + 14 - (M.screen.low - Math.max(250, el.offsetHeight)); if (d > 0) M.ws.scr.scrollTop += d; return; }
+        const r = el.getBoundingClientRect(), y = at.bottom + 10 + r.height < innerHeight - 8 ? at.bottom + 10 : Math.max(8, at.top - r.height - 10); el.style.left = clamp((at.left + at.right) / 2 - r.width / 2, 8, innerWidth - r.width - 8) + 'px'; el.style.top = y + 'px'; };
       const off = (e) => { if (!el.contains(e.target)) R.close(); }, key = (e) => { if (e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); R.close(); } }; addEventListener('pointerdown', off, true); addEventListener('keydown', key, true); el.off = () => { removeEventListener('pointerdown', off, true); removeEventListener('keydown', key, true); };
       const btn = (ic, t, fn) => h('button.btn', { type: 'button', onclick: fn }, h('i', { html: M.ic(ic, 18) }), t);
       const fill = (r) => {

@@ -65,13 +65,13 @@
     L = L.map((x) => [Math.random(), x]).sort((a, c) => a[0] - c[0]).map((x) => x[1]); let i = 0, good = 0, bad = [], flip = false, lock = false;
     const n = h('b.cd-n'), bar = h('i'), card = h('div.cd'), foot = h('div.cd-f'), d = M.sheet(h('div.cds', h('div.cd-h', n, h('div.cd-p', bar), h('button.icb', { type: 'button', 'aria-label': 'إغلاق', html: M.ic('x', 20), onclick: () => d.close() })), h('div.cd-w', card), foot), { cls: 'cards', label: 'بطاقات المراجعة', onclose: () => { removeEventListener('keydown', key, true); M.emit('words'); } });
     const show = () => {
-      const c = L[i]; flip = false; lock = false; n.textContent = `${M.ar(i + 1)} من ${M.ar(L.length)}`; bar.style.width = (i / L.length) * 100 + '%'; card.className = 'cd';
+      const c = L[i]; flip = false; lock = false; card.style.translate = card.style.rotate = ''; delete foot.dataset.go; n.textContent = `${M.ar(i + 1)} من ${M.ar(L.length)}`; bar.style.width = (i / L.length) * 100 + '%'; card.className = 'cd';
       const say = (t) => h('button.icb.cd-s', { type: 'button', 'aria-label': 'انطقها', html: M.ic('speak', 22), onclick: (e) => { e.stopPropagation(); M.say(t); } });
       card.replaceChildren(h('div.cd-a', h('small', c.gap ? 'وش الكلمة الناقصة؟' : 'وش معناها؟'), h('p' + (c.front.length > 40 ? '.lg' : ''), { dir: 'auto' }, c.front), c.gap ? null : say(c.front)), h('div.cd-b', h('small', c.gap ? 'الكلمة' : 'معناها'), h('p', { dir: 'auto' }, c.back), c.x && !c.gap ? h('em', { dir: 'auto' }, c.x) : null, say(c.back)));
       foot.replaceChildren(h('button.btn.p.big', { type: 'button', onclick: turn }, 'اقلب البطاقة'));
       if (!M.still()) card.animate([{ transform: 'translate(-60px,18px) rotate(-5deg)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 230, easing: 'cubic-bezier(.22,.8,.24,1)' });
     };
-    const turn = () => { flip = !flip; card.classList.toggle('on', flip); foot.replaceChildren(h('button.btn.no', { type: 'button', onclick: () => judge(false) }, h('i', { html: M.ic('x', 20) }), 'ما عرفتها'), h('button.btn.yes', { type: 'button', onclick: () => judge(true) }, h('i', { html: M.ic('ok', 20) }), 'عرفتها')); };
+    const turn = () => { flip = !flip; card.classList.toggle('on', flip); /* «عرفتها» يمين، نفس جهة السحب ونفس سهم الكيبورد */ foot.replaceChildren(h('button.btn.yes', { type: 'button', onclick: () => judge(true) }, h('i', { html: M.ic('ok', 20) }), 'عرفتها'), h('button.btn.no', { type: 'button', onclick: () => judge(false) }, h('i', { html: M.ic('x', 20) }), 'ما عرفتها')); };
     const judge = async (ok) => {
       if (lock) return; lock = true; card.focus(); const c = L[i]; ok ? good++ : bad.push(c); if (c.w) { const w = (c.l.w || []).find((x) => x.id === c.w.id); if (w) { w.u = Date.now(); w.k = ok ? Math.min(4, (w.k || 0) + 1) : 0; w.d = Date.now() + GAP[w.k] * DAY - (w.k ? 36e5 * 6 : 0); T.setLesson(b, c.l, {}); } }
       if (!M.still()) await card.animate([{ opacity: 1 }, { translate: (ok ? 130 : -130) + 'px 20px', rotate: (ok ? 9 : -9) + 'deg', opacity: 0 }], { duration: 210, easing: 'ease-in', fill: 'forwards' }).finished; card.getAnimations().forEach((a) => a.cancel());
@@ -82,6 +82,14 @@
       foot.replaceChildren(...[bad.length ? h('button.btn.p.big', { type: 'button', onclick: () => { L = bad; bad = []; i = good = 0; show(); } }, 'أعد اللي ما عرفتها') : null, h('button.btn' + (bad.length ? '.q' : '.p.big'), { type: 'button', onclick: () => d.close() }, 'تم')].filter(Boolean));
     };
     const key = (e) => { if (!d.open || card.classList.contains('done')) return; if (e.key === ' ' || e.key === 'Enter') { if (e.target.closest && e.target.closest('.icb')) return; e.preventDefault(); e.stopPropagation(); if (!flip) turn(); else if (e.key === 'Enter') judge(true); else turn(); } else if (flip && (e.key === '1' || e.key === '١' || e.key === 'ArrowRight')) { e.preventDefault(); judge(true); } else if (flip && (e.key === '2' || e.key === '٢' || e.key === 'ArrowLeft')) { e.preventDefault(); judge(false); } };
-    addEventListener('keydown', key, true); card.addEventListener('click', () => { if (!card.classList.contains('done')) turn(); }); card.tabIndex = -1; show(); card.focus();
+    /* الجوال: اقلبها، وبعدها ادفها يمين لو عرفتها، ويسار لو لا */
+    let g = null, moved = 0; const back = () => { card.style.transition = ''; card.style.translate = card.style.rotate = ''; delete foot.dataset.go; };
+    card.addEventListener('pointerdown', (e) => { g = e.pointerType === 'touch' && flip && !lock && !card.classList.contains('done') ? { id: e.pointerId, x: e.clientX, y: e.clientY, d: 0 } : null; });
+    card.addEventListener('pointermove', (e) => {
+      if (!g || e.pointerId !== g.id) return; const dx = e.clientX - g.x; if (!g.on) { if (Math.abs(dx) < 10) return; if (Math.abs(e.clientY - g.y) > Math.abs(dx)) { g = null; return; } g.on = true; try { card.setPointerCapture(e.pointerId); } catch { /* */ } card.style.transition = 'none'; }
+      g.d = dx; card.style.translate = dx + 'px 0'; card.style.rotate = (dx / 22).toFixed(1) + 'deg'; if (Math.abs(dx) > 80) foot.dataset.go = dx > 0 ? 'yes' : 'no'; else delete foot.dataset.go;
+    });
+    const drop = (e) => { if (!g || e.pointerId !== g.id) return; const { on, d } = g; g = null; if (!on) return; moved = performance.now(); if (e.type === 'pointerup' && Math.abs(d) > 80) return void judge(d > 0); back(); }; card.addEventListener('pointerup', drop); card.addEventListener('pointercancel', drop);
+    addEventListener('keydown', key, true); card.addEventListener('click', () => { if (performance.now() - moved < 350) return; if (!card.classList.contains('done')) turn(); }); card.tabIndex = -1; show(); card.focus();
   }
 }

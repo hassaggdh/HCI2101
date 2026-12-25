@@ -40,15 +40,23 @@
     /* نفس الدروس، بس كدفتر تقلبه */
     async openNote(b, page, q, still) {
       M.menuClose(); const S = M.stage; if (S.state === 'open') { if (S.book === b) { if (page != null) await S.goPage(page); if (q) M.find.flash(q); return; } await S.close({ to: 'ws' }); } if (S.state !== 'shut') return;
-      let from = null; if (M.ws.state === 'open') { M.emit('settle'); if (page == null) page = M.ws.pageNow(); const r = M.ws.el.querySelector('.ws-m').getBoundingClientRect(), k = Math.min((innerHeight - 150) / 754, r.width / 529); from = { x: r.left + r.width / 2 - 264 * k, y: r.top + 30, w: 529 * k, r: 0 }; M.ws.el.classList.add('fold'); await M.ws.close({ quiet: true }); M.ws.el.classList.remove('fold'); } else from = M.desk.rectOf(b.id);
+      let from = null; if (M.ws.state === 'open') { M.emit('settle'); if (page == null) page = M.ws.pageNow(); const r = M.ws.el.querySelector('.ws-m').getBoundingClientRect(), k = Math.min((innerHeight - 150) / 754, r.width / 529); from = { x: r.left + r.width / 2 - 264 * k, y: r.top + 30, w: 529 * k, r: 0 }; M.ws.el.classList.add('fold'); await M.ws.close({ quiet: true, keep: true }); M.ws.el.classList.remove('fold'); } else from = M.desk.rectOf(b.id);
       if (still) R.quiet = true; await S.open(b, { page, from }); if (q) setTimeout(() => M.find.flash(q), 60);
     },
-    async desk(o = {}) { if (M.stage.state === 'open') await M.stage.close({ quiet: true }); if (M.ws.state === 'open') await M.ws.close(); if (!o.pop) R.go(0); document.title = 'مذكرتي'; M.desk.draw(); },
+    async desk(o = {}) { if (M.stage.state === 'open') await M.stage.close({ quiet: true }); if (M.ws.state === 'open') await M.ws.close(); M.screen.lock(false); if (!o.pop) R.go(0); document.title = 'مذكرتي'; M.desk.draw(); },
     newBook(shelf) {
       const b = { title: '', color: M.store.freeColor(), skin: 'leather', rule: 'lines', tone: 'cream', font: 'hand' };
       look(b, 'كتاب جديد', 'أضف الكتاب', () => { const x = M.store.newBook({ ...b, title: b.title && b.title !== 'بدون اسم' ? b.title : 'كتاب جديد', shelf: shelf || null }); M.desk.draw(); setTimeout(() => A.openBook(x), 140); });
     },
     editBook(b) { look(b, 'اسم الكتاب وشكله', 'تم', () => M.desk.draw(), () => { M.store.book(b); M.emit('book-look', b); }); },
+
+    /* الموقع ينزل على الجوال كتطبيق: شاشة كاملة بدون شريط المتصفح، ويفتح بدون نت */
+    install: { ask: null, get on() { return matchMedia('(display-mode:standalone)').matches || navigator.standalone === true; }, get ios() { return /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); },
+      async go() {
+        const I = A.install; if (I.ask) { const e = I.ask; I.ask = null; e.prompt(); const r = await e.userChoice.catch(() => null); if (r && r.outcome === 'accepted') M.desk.draw(); return; }
+        const steps = I.ios ? ['اضغط زر المشاركة بالمتصفح (مربع وفوقه سهم)', 'انزل بالقائمة واختر «إضافة إلى الشاشة الرئيسية»', 'اضغط «إضافة»'] : ['افتح قائمة المتصفح (الثلاث نقاط)', 'اختر «إضافة إلى الشاشة الرئيسية» أو «تثبيت التطبيق»', 'أكّد الإضافة'];
+        M.sheet(h('div', h('p', { style: { 'line-height': '1.8' } }, 'يصير عندك أيقونة، ويفتح بشاشة كاملة وبدون نت.'), h('ol.stp', steps.map((t) => h('li', t)))), { title: 'مذكرتي على جوالك' });
+      } },
 
     settings() {
       const seg = (k, L, cur, set) => { const r = h('div.sg', { role: 'group' }, L.map(([v, ic, t]) => h('button', { type: 'button', 'aria-pressed': String(cur === v), onclick: () => { set(v); [...r.children].forEach((c, i) => c.setAttribute('aria-pressed', String(L[i][0] === v))); } }, ic ? h('i', { html: M.ic(ic, 18) }) : null, t))); return r; };
@@ -57,6 +65,7 @@
         h('div.st-r', h('span', 'الإضاءة'), seg('theme', [['light', 'sun', 'نهار'], ['dark', 'moon', 'ليل'], ['auto', null, 'حسب الجهاز']], M.pref.get('theme', 'auto'), (v) => { M.pref.set('theme', v); theme(); })),
         h('div.st-r', h('span', 'لون اللوح'), mats),
         h('div.st-r', h('span', 'نسخة احتياطية', h('p.sm', last ? 'آخر وحدة ' + M.ago(last) : 'ملف واحد فيه كل كتبك وصورك')), h('button.btn', { type: 'button', onclick: M.backup.save }, 'احفظ ملف'), h('button.btn.q', { type: 'button', onclick: () => { d.close(); M.backup.load(); } }, 'رجّع من ملف')),
+        A.install.on || !M.screen.finger ? null : h('div.st-r', h('span', 'مذكرتي على جوالك', h('p.sm', 'شاشة كاملة، ويفتح بدون نت')), h('button.btn', { type: 'button', onclick: () => { d.close(); A.install.go(); } }, 'ثبّته')),
         h('div.keys-w', h('h3', { style: { margin: '18px 0 6px', 'font-size': '17px' } }, 'اختصارات الكيبورد'), h('div.keys', [['بحث', 'Ctrl K'], ['تراجع', 'Ctrl Z'], ['كل الأدوات', '/'], ['عنوان', '# ومسافة'], ['نقاط', '- ومسافة'], ['مهمة', '[] ومسافة'], ['حدّد المهم', 'Ctrl Shift H'], ['غطِّ الكلمة', 'Ctrl Shift K'], ['قلب صفحة الدفتر', 'PageDown'], ['قلم الدفتر، ممحاة', 'P ، E']].map(([a, b]) => h('div', h('span', a), h('kbd', b))))));
       const d = M.sheet(rows, { title: 'الإعدادات' });
     },
@@ -80,7 +89,9 @@
   function form(done, o = {}) {
     let mode = 'in';
     const field = (id, label, type, ac, more) => { const i = h('input.in', { type, id, autocomplete: ac, 'aria-describedby': 'au-er', ...more }); return Object.assign(h('div.fd', h('label', { for: id }, label), h('div.fd-i', i)), { inp: i }); };
-    const nm = field('au-name', 'اسمك', 'text', 'name', { maxLength: 24, dir: 'auto', oninput: () => o.name && o.name(nm.inp.value.trim()) }), em = field('au-email', 'البريد الإلكتروني', 'email', 'email', { dir: 'ltr', inputMode: 'email', spellcheck: false }), pw = field('au-pass', 'كلمة المرور', 'password', 'current-password', { dir: 'ltr' });
+    const nm = field('au-name', 'اسمك', 'text', 'name', { maxLength: 24, dir: 'auto', enterKeyHint: 'next', oninput: () => o.name && o.name(nm.inp.value.trim()) }), em = field('au-email', 'البريد الإلكتروني', 'email', 'username', { dir: 'ltr', inputMode: 'email', enterKeyHint: 'next', spellcheck: false, autocapitalize: 'none' }), pw = field('au-pass', 'كلمة المرور', 'password', 'current-password', { dir: 'ltr', enterKeyHint: 'go', autocapitalize: 'none' });
+    /* Enter ينقلك للخانة اللي بعدها لو فاضية */
+    for (const [x, z] of [[nm, em], [em, pw]]) x.inp.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !z.hidden && !z.inp.value) { e.preventDefault(); z.inp.focus(); } });
     const see = h('button.see', { type: 'button', onclick: () => { const on = pw.inp.type === 'password'; pw.inp.type = on ? 'text' : 'password'; see.textContent = on ? 'اخف' : 'أظهر'; see.setAttribute('aria-label', on ? 'اخف كلمة المرور' : 'أظهر كلمة المرور'); pw.inp.focus(); } }, 'أظهر'); see.setAttribute('aria-label', 'أظهر كلمة المرور'); pw.lastChild.append(see);
     const len = h('p.len'), need = () => { const n = pw.inp.value.length; len.classList.toggle('ok', n >= 6); len.replaceChildren(h('i', { html: M.ic(n >= 6 ? 'ok' : 'dash', 16) }), '6 أحرف أو أكثر'.replace('6', M.ar(6))); }; pw.inp.addEventListener('input', need); need();
     const er = h('p.er', { role: 'alert', id: 'au-er' }), go = h('button.btn.p', { type: 'submit' }), fg = h('button.fg', { type: 'button', onclick: () => set('reset', true) }, 'نسيت كلمة المرور'), bk = h('button.fg', { type: 'button', onclick: () => set('in', true) }, 'رجوع للدخول');
@@ -101,31 +112,34 @@
       catch (x) { if (mode === 'reset' && x.code === 'auth/user-not-found') { er.classList.add('ok'); er.textContent = 'لو البريد مسجل عندنا، يوصلك الرابط خلال دقايق. شيّك على الرسائل المزعجة'; } else bad(/email|user-not/.test(x.code) ? em : /password|credential/.test(x.code) ? pw : null, ERR[x.code] || 'صار خطأ غير متوقع، جرّب مرة ثانية'); }
       finally { go.disabled = false; go.textContent = was; }
     } }, tabs, hd, sub, nm, em, pw, len, er, go, h('div.rowb', fg, bk));
+    /* الجوال ولوحة المفاتيح مفتوحة: الخانة اللي تكتب فيها تبقى باينة، ومعها زر الدخول. وللاسم نطلع لأول الورقة عشان تشوفه على الغلاف */
+    const keep = () => { const a = document.activeElement, w = f.closest('#welcome,.sheet'), fd = f.contains(a) && a.closest('.fd'); if (!M.screen.kb || !fd || !w) return; if (fd === nm) { w.scrollTop = 0; return; } const q = w.getBoundingClientRect(), t = fd.getBoundingClientRect(), z = go.getBoundingClientRect(); w.scrollTop += Math.min(t.top - q.top - 10, Math.max(t.bottom - q.bottom + 12, z.bottom - q.bottom + 12)); };
+    const off = M.on('screen', ({ size }) => { if (!f.isConnected) return off(); if (size) { keep(); setTimeout(keep, 80); } }); f.addEventListener('focusin', () => setTimeout(keep, 30));
     set('in'); return f;
   }
   function login() { const d = M.sheet(h('div', form(() => d.close())), { title: 'حسابك' }); d.classList.add('login'); }
 
-  /* ---------- أول زيارة: الدفتر على اللوح ---------- */
+  /* ---------- أول زيارة ----------
+     الشاشة الكبيرة: الدفتر كامل على اللوح، وجنبه ورقة الدخول. الجوال: الشاشة نفسها هي الغلاف، واسمك على ملصقه.
+     كله مسطّح وخفيف، وما فيه شي ينزل من ورا. */
+  let fitW = null;
   function welcome() {
-    const w = $('#welcome'); if (!w.hidden) return; w.hidden = false; w.classList.remove('bye');
-    const b = { title: 'مذكرتي', color: '#23262b', skin: 'leather', font: 'hand' }, book = h('div.wl-b', { style: { '--cover': b.color, '--dk': '#101215' } }, h('div.sh'), h('i.b'));
-    for (let i = 0; i < 11; i++) book.append(h('i', { style: { transform: `translateZ(${2 + i * 2.5}px)` } }));
-    for (const z of [30, 32]) book.append(h('i.b', { style: { transform: `translateZ(${z}px)` } })); book.append(h('span.rb'));
-    for (const [y, r] of [[754, -90]]) book.append(h('span.bn', { style: { top: y + 'px', transform: `translateZ(33px) rotateX(${r}deg)` } }));
-    const cv = M.cover(b, { flat: true }); $('.cv-rib', cv).remove(); cv.style.transform = 'translateZ(33px)'; book.append(cv);
-    const skin = (m, name) => { const up = m === 'up'; b.title = up && name ? `دفتر ${name}` : 'مذكرتي'; b.color = up ? '#1f3a7a' : '#23262b'; M.coverSync(cv, b); book.style.setProperty('--cover', b.color); book.style.setProperty('--dk', up ? '#0f1d40' : '#101215'); };
-    const mat = h('div.wl-m', h('img.wl-p.full', { src: 'art/t-penfull.webp', alt: '' }), book), sc = h('div.wl-s', mat);
-    const guest = async () => { M.pref.set('guest', true); if (!Object.keys(M.S.books).length && !Object.keys(M.S.gone).length) await M.sample(); M.desk.draw(); bye(); };
-    const slip = h('div.slip', form(() => {}, { mode: skin, name: (n) => skin('up', n) }), h('button.btn.q.big', { type: 'button', id: 'b-guest', onclick: guest }, 'جرّبه بدون حساب'));
-    w.replaceChildren(sc, h('div.wl-c', slip));
-    w.onpointermove = (e) => { if (e.pointerType !== 'mouse' || M.still()) return; mat.style.setProperty('--az', (-27 + (e.clientX / innerWidth - 0.5) * -7).toFixed(2) + 'deg'); mat.style.setProperty('--ax', (49 + (e.clientY / innerHeight - 0.5) * -6).toFixed(2) + 'deg'); };
+    const w = $('#welcome'); if (!w.hidden) return; w.hidden = false; w.classList.remove('bye'); M.screen.lock(true);
+    const b = { title: 'مذكرتي', color: '#23262b', skin: 'leather', font: 'hand' }, cv = M.cover(b), tag = h('b', { dir: 'auto' }, b.title);
+    const skin = (m, name) => { const up = m === 'up'; b.title = up && name ? `دفتر ${name}` : 'مذكرتي'; b.color = up ? '#1f3a7a' : '#23262b'; M.coverSync(cv, b); tag.textContent = b.title; w.style.setProperty('--cover', b.color); };
+    const pen = h('img.wl-p', { src: 'art/t-penfull.webp', alt: '' }), view = h('div.wl-v', { 'aria-hidden': 'true' }, h('div.wl-o', pen, h('div.wl-b', cv)));
+    const guest = async () => { M.pref.set('guest', true); if (!Object.keys(M.S.books).length && !Object.keys(M.S.gone).length) try { await M.sample(); } catch (e) { console.warn(e); } bye(); M.desk.draw(); };
+    const f = form(() => {}, { mode: skin, name: (n) => skin('up', n) }), slip = h('div.slip', f, h('button.btn.q.big', { type: 'button', id: 'b-guest', onclick: guest }, 'جرّبه بدون حساب'));
+    w.replaceChildren(h('div.wl-c', h('i.wl-bn', { 'aria-hidden': 'true' }), view, h('div.wl-t', { 'aria-hidden': 'true' }, tag), slip)); w.scrollTop = 0;
+    /* الدفتر ياخذ المكان الباقي كامل، بدون ما ينقص منه شي أو يغطّي عليه شي */
+    fitW = () => { const r = view.getBoundingClientRect(); if (r.width) w.style.setProperty('--wk', Math.min(1, r.width / 716, r.height / 862).toFixed(3)); }; fitW(); addEventListener('resize', fitW);
+    w.onpointermove = (e) => { if (e.pointerType !== 'mouse' || M.still()) return; const x = e.clientX / innerWidth - 0.5, y = e.clientY / innerHeight - 0.5; view.style.setProperty('--mx', x.toFixed(3)); view.style.setProperty('--my2', y.toFixed(3)); };
   }
   function bye() {
-    const w = $('#welcome'); if (w.hidden || w.classList.contains('bye')) return; w.onpointermove = null; const mat = $('.wl-m', w), sl = $('.slip', w);
-    if (M.still() || !mat) { w.hidden = true; w.replaceChildren(); return; }
-    sl.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(30px)' }], { duration: 260, fill: 'forwards' });
-    mat.animate([{ transform: getComputedStyle(mat).transform }, { transform: 'translate3d(0,0,0) rotateX(0deg) rotateZ(0deg) scale(.8)' }], { duration: 900, easing: 'cubic-bezier(.5,0,.2,1)', fill: 'forwards' });
-    setTimeout(() => w.classList.add('bye'), 480); setTimeout(() => { w.hidden = true; w.replaceChildren(); }, 1050);
+    const w = $('#welcome'); if (w.hidden || w.classList.contains('bye')) return; w.onpointermove = null; if (fitW) { removeEventListener('resize', fitW); fitW = null; } M.screen.hide(); M.screen.lock(false);
+    const done = () => { w.hidden = true; w.classList.remove('bye'); w.replaceChildren(); }; if (M.still()) return done(); w.classList.add('bye');
+    $('.slip', w).animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(34px)' }], { duration: 240, fill: 'forwards', easing: 'ease-in' }); $('.wl-v', w).animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-26px) scale(.9)' }], { duration: 340, fill: 'forwards', easing: 'ease-in' });
+    $('#desk').animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420 }); setTimeout(done, 380);
   }
 
   /* ---------- بعد نقل المذكرات القديمة: وش تغيّر ---------- */
@@ -165,7 +179,7 @@
       if (mod && e.code === 'KeyS') { e.preventDefault(); M.emit('settle'); M.store.flush().then(() => M.toast(M.cloud.user ? 'محفوظ' : 'محفوظ على هذا الجهاز', 1500)); if (M.cloud.user) M.cloud.now(); return; }
       if (mod && (e.code === 'KeyZ' || e.code === 'KeyY') && (S.book || M.ws.book) && !(e.target.closest && e.target.closest('input,.nt'))) { e.preventDefault(); A.undo(e.code === 'KeyY' || e.shiftKey); return; }
       if (mod && e.code === 'KeyP' && (S.book || M.ws.book)) { e.preventDefault(); S.book ? M.print$.open(S.book, Math.max(0, S.active)) : M.print$.open(M.ws.book, null, M.ws.id); return; }
-      if (M.ws.book && !S.book) { if (e.key === 'Escape') { if (typing) return e.target.blur(); if (M.ws.el.classList.contains('focus')) return $('#w-focus').click(); if (M.ws.el.classList.contains('paneled')) return M.ws.el.classList.remove('paneled'); } return; }
+      if (M.ws.book && !S.book) { if (e.key === 'Escape') { if (typing) return e.target.blur(); if (M.ws.el.classList.contains('focus')) return $('#w-focus').click(); if (M.ws.el.classList.contains('paneled')) return M.panel.close(); } return; }
       if (S.state !== 'open') return; if (M.review.key(e)) return;
       if (e.key === 'PageDown') { e.preventDefault(); return void S.step(1); } if (e.key === 'PageUp') { e.preventDefault(); return void S.step(-1); }
       if (e.key === 'Escape') { if (M.obj.sel) return M.obj.pick(null); if (typing) return e.target.blur(); if (M.tools.now !== 'type') return M.tools.set('type'); return void A.openBook(S.book); }
@@ -179,11 +193,14 @@
   }
 
   function pageMenu(at, i) {
-    const S = M.stage, b = S.book; if (i < 0) return M.menu(at, [{ ic: 'palette', label: 'اسم الكتاب وشكله', fn: () => S.goPage(-2) }, { ic: 'print', label: 'اطبع الدفتر أو احفظه PDF', fn: () => M.print$.open(b) }]);
+    const S = M.stage, b = S.book; if (i < 0) return M.menu(at, [{ ic: 'palette', label: 'اسم الكتاب وشكله', fn: () => S.goPage(-2) }, M.screen.phone() ? { ic: 'timer', label: 'مؤقت المذاكرة', fn: () => M.menu(at, [{ el: M.timer.dial() }], { cls: 'tmm' }) } : null, { ic: 'print', label: 'اطبع الدفتر أو احفظه PDF', fn: () => M.print$.open(b) }]);
     const p = () => M.store.ensurePage(b, i), cur = M.S.pages[b.pages[i]] || {}, setRule = (r) => { const x = p(); M.hist.run(b, [x.id], () => { x.rule = r; M.store.page(x); }); S.refresh(); };
     const name = h('input.in', { type: 'text', value: (cur.mark && cur.mark.t) || '', placeholder: 'اسم الفاصل', maxLength: 18, 'aria-label': 'اسم الفاصل', id: 'mk-name' }), mark = (c) => { const x = p(); M.hist.run(b, [x.id], () => { x.mark = c ? { c, t: name.value.trim() } : null; M.store.page(x); }); S.refresh([x.id]); };
     name.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter') { mark((cur.mark && cur.mark.c) || M.LOOK.marks[0]); M.menuClose(); } });
+    /* بالجوال الشريط العلوي ضيق، فالتكبير والمؤقت هنا */
+    const more = M.screen.phone() ? [{ ic: S.zoom > 1 ? 'zoomout' : 'zoomin', label: S.zoom > 1 ? 'رجّع الصفحة لمقاسها' : 'كبّر الصفحة', fn: () => S.setZoom(S.zoom > 1 ? 1 : 1.6) }, { ic: 'timer', label: 'مؤقت المذاكرة', fn: () => M.menu(at, [{ el: M.timer.dial() }], { cls: 'tmm' }) }, '-'] : [];
     M.menu(at, [
+      ...more,
       { ic: 'pencil', label: 'عدّل هذا الدرس', fn: () => A.openBook(b, { lesson: (M.store.lessonAt(b, i) || {}).id }) }, { ic: 'split', label: 'ابدأ درس جديد من هنا', fn: () => cutHere(b, p()) }, '-',
       { el: h('div.mk-b', h('span.sm', 'فاصل ملوّن على طرف الصفحة'), name, h('div.mn-c', { style: { padding: '10px 0 4px' } }, M.LOOK.marks.map((c) => h('button', { type: 'button', style: { '--c': c }, 'aria-label': 'لون الفاصل', onclick: () => { mark(c); M.menuClose(); } })), cur.mark ? h('button.icb', { type: 'button', 'aria-label': 'شيل الفاصل', html: M.ic('x', 18), style: { width: '32px', height: '32px' }, onclick: () => { mark(null); M.menuClose(); } }) : null)) }, '-',
       { ic: 'lines', label: 'تسطير هذي الصفحة', fn: () => M.menu(at, Object.entries(M.LOOK.rules).map(([r, t]) => ({ label: t, on: (cur.rule || b.rule) === r, fn: () => setRule(r) }))) },
@@ -201,13 +218,15 @@
   }
 
   /* أرقام مسطرة اللوح */
-  function rulers() { const m = $('#mat'), w = innerWidth, n = [], [l, r] = [$('.logo').getBoundingClientRect().left - 60, $('#b-find').getBoundingClientRect().right + 30]; if (w >= 900) for (let i = 1; i * 120 < w / 2; i++) for (const s of [-1, 1]) if (w / 2 + s * i * 120 > r && w / 2 + s * i * 120 < l) n.push(h('i', { style: { left: `calc(50% + ${s * i * 120 + 5}px)`, top: '46px' } }, M.ar(i * 5))); $$('i', m).forEach((x) => x.remove()); m.append(...n); }
+  function rulers() { if (M.screen.locked) return; const m = $('#mat'), w = innerWidth, n = [], [l, r] = [$('.logo').getBoundingClientRect().left - 60, $('#b-find').getBoundingClientRect().right + 30]; if (w >= 900) for (let i = 1; i * 120 < w / 2; i++) for (const s of [-1, 1]) if (w / 2 + s * i * 120 > r && w / 2 + s * i * 120 < l) n.push(h('i', { style: { left: `calc(50% + ${s * i * 120 + 5}px)`, top: '46px' } }, M.ar(i * 5))); $$('i', m).forEach((x) => x.remove()); m.append(...n); }
+
+  addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); A.install.ask = e; });
 
   /* ---------- التشغيل ---------- */
   async function boot() {
     for (const i of $$('[data-ic]')) { const t = document.createElement('template'); t.innerHTML = M.ic(i.dataset.ic, 20); i.replaceWith(t.content); } $('#b-set').innerHTML = M.ic('gear', 21);
-    theme(); rulers(); addEventListener('resize', M.debounce(rulers, 200));
-    M.stage.init(); M.editor.setup(); M.flip.setup(); M.obj.setup(); M.ink.setup(); M.ws.setup(); M.bar.setup(); M.panel.setup(); M.voice.setup(); M.words.setup(); M.review.setup(); M.tools.setup(); M.desk.setup();
+    theme(); rulers(); addEventListener('resize', M.debounce(rulers, 200)); M.on('unlock', rulers);
+    M.stage.init(); M.editor.setup(); M.flip.setup(); M.gest.setup(); M.obj.setup(); M.ink.setup(); M.ws.setup(); M.bar.setup(); M.panel.setup(); M.voice.setup(); M.words.setup(); M.review.setup(); M.tools.setup(); M.desk.setup();
     const uid = M.pref.get('uid', null); await M.store.load(uid || 'guest'); M.store.sweep();
     M.page.fonts().then(() => { M.page.measure(); if (M.stage.book) M.stage.refresh(); }); await Promise.race([M.page.fonts(), M.wait(900)]); await M.page.measure();
     M.cloud.waiting = !!uid; wire(); M.desk.draw(); M.timer.init(); M.on('tick', () => { if (!M.timer.on && M.desk.wasOn) M.desk.side(); M.desk.wasOn = M.timer.on; });

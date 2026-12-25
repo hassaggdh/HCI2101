@@ -110,13 +110,15 @@
     },
 
     setup() {
-      const root = S().bk; let g = null;
+      const root = S().bk; let g = null, wait = null, then = null;
       const at = (e) => { const r = root.getBoundingClientRect(), k = r.width / 1058; return [(e.clientX - r.left) / k, (e.clientY - r.top) / k]; };
       root.addEventListener('pointerdown', (e) => {
         if (e.button || S().state !== 'open') return;
         const t = e.target.closest('.ob, .ed figure.pic');
         if (!t || (S().el.classList.contains('reviewing') && t.matches('.pic'))) { if (cur && !e.target.closest('.insp')) O.pick(null); return; }
         const nt = e.target.closest('.nt'); if (nt && nt.isContentEditable) return;
+        /* باللمس: أول ضغطة تختاره، وبعدها تقدر تسحبه. عشان ما يتحرك وأنت تقلب الصفحة */
+        if (e.pointerType === 'touch' && !t.classList.contains('sel')) { wait = { t, nt: e.target.closest('.nt'), x: e.clientX, y: e.clientY, id: e.pointerId }; return; }
         if (t.matches('figure.pic')) e.preventDefault(); else if (!nt) e.preventDefault();
         O.pick(t);
         const pg = pageOf(t), hd = e.target.closest('.hd'), d = O.data(); if (!d) return;
@@ -126,6 +128,7 @@
         try { root.setPointerCapture(e.pointerId); } catch { /* */ }
       });
       root.addEventListener('pointermove', (e) => {
+        if (wait && Math.hypot(e.clientX - wait.x, e.clientY - wait.y) > 9) wait = null;
         if (!g || e.pointerId !== g.id) return;
         const [px, py] = at(e), dx = px - g.p0[0], dy = py - g.p0[1];
         if (!g.on) {
@@ -144,8 +147,9 @@
         } else { let a = (g.d.rot || 0) + ((Math.atan2(e.clientY - g.c[1], e.clientX - g.c[0]) - g.a0) * 180) / Math.PI; a = ((a + 540) % 360) - 180; for (const s of [0, 90, -90, 180, -180]) if (Math.abs(a - s) < 3) a = s; g.rot = +a.toFixed(1); put(g.t, { ...g.d, rot: g.rot }); }
       });
       const up = (e) => {
+        if (wait && e.pointerId === wait.id) { const w = wait; wait = null; if (e.type === 'pointerup' && w.t.isConnected) { O.pick(w.t); then = () => w.nt && O.write(w.t); } return; }
         if (!g || e.pointerId !== g.id) return; const k = g; g = null; document.body.classList.remove('grabbing');
-        if (!k.on) { if (k.nt) O.write(k.t); return; }
+        if (!k.on) { if (k.nt) e.pointerType === 'touch' ? (then = () => O.write(k.t)) : O.write(k.t); return; }
         if (k.mode === 'sz') { O.change(k.d.flow ? { w: k.w } : k.d.k === 'note' ? { w: k.w, x: k.nx, hh: k.hh } : { w: k.w, x: k.nx }); return; }
         if (k.mode === 'ro') { O.change({ rot: k.rot }); return; }
         const [px, py] = at(e), o = { ...k.o }; k.t.remove();
@@ -162,6 +166,8 @@
         O.repaint(src.id); if (dst !== src) O.repaint(dst.id); O.pick($(`.ob[data-id="${o.id}"]`, ok));
       };
       root.addEventListener('pointerup', up); root.addEventListener('pointercancel', up);
+      /* لمسة على صورة أو ورقة: تختارها بس، وما تفتح لوحة المفاتيح على النص اللي تحتها */
+      root.addEventListener('touchend', (e) => { if (!then) return; const f = then; then = null; e.preventDefault(); f(); });
       root.addEventListener('dblclick', (e) => { const t = e.target.closest('.ob.pic, .ed figure.pic'); if (t) { O.pick(t); O.zoom(); } });
       root.addEventListener('focusout', (e) => { const t = e.target.closest && e.target.closest('.nt'); if (!t) return; t.contentEditable = 'false'; noteSave(t); });
       root.addEventListener('input', (e) => { const t = e.target.closest('.nt'); if (t) M.emit('edited'); });

@@ -20,12 +20,15 @@
 
 /* ---------- المسرح ---------- */
 .stage{position:fixed;inset:0;z-index:30;display:grid;overflow:hidden;color:var(--on-mat)}
-.st-view{position:absolute;inset:var(--it,64px) var(--ir,168px) var(--ib,58px) var(--il,232px);overflow:visible;perspective:2600px;perspective-origin:50% 42%}
-.stage.zoomed .st-view{overflow:auto;overscroll-behavior:contain;perspective:none;direction:ltr;inset:var(--it,64px) 0 0 0;scrollbar-color:var(--ln2) transparent}
+/* لوحة المفاتيح تغطّي الدفتر وما تصغّره */
+.kb .stage{bottom:auto;height:var(--vf)}
+.st-view{position:absolute;inset:var(--it,64px) var(--ir,168px) var(--ib,58px) var(--il,232px);overflow:visible}
+.stage.zoomed .st-view{overflow:auto;overscroll-behavior:contain;direction:ltr;inset:var(--it,64px) 0 0 0;scrollbar-color:var(--ln2) transparent}
+/* السحب والقرص من gest.js. ولو كبّرت، إصبع واحد ينزّل الصفحة عادي */
+.st-view{touch-action:none}.stage.zoomed .st-view{touch-action:pan-x pan-y}
 .st-pad{position:absolute;left:0;top:0;direction:ltr}
 .stage.zoomed .st-pad{overflow:clip}
 .bk{position:absolute;left:0;top:0;width:1058px;height:754px;transform-origin:0 0;direction:ltr;-webkit-user-select:none;user-select:none}
-.bk.d3{transform-style:preserve-3d}
 .board{position:absolute;top:0;width:529px;height:754px;background-color:var(--cover);background-image:url(../art/leather-g.webp),url(../art/leather-d.webp);background-size:100% 100%;background-blend-mode:screen,multiply;box-shadow:0 2px 3px rgba(4,16,12,.4),0 22px 40px -4px rgba(4,16,12,.44)}
 .bk[data-skin=linen] .board{background-image:url(../art/linen-g.webp),url(../art/linen-d.webp)}
 .board.l{left:0;border-radius:30px 4px 4px 30px}
@@ -49,9 +52,10 @@
 .bk.shut .board.r,.bk.shut .slot.r,.bk.shut .blk.r,.bk.shut .gut,.bk.shut .tabs,.bk.shut .rib-in,.bk.shut .rib-tail{visibility:hidden}
 
 /* الغلاف وهو ينفتح */
-.leaf{position:absolute;z-index:20;left:0;top:0;width:529px;height:754px;transform-origin:100% 50%;transform-style:preserve-3d;pointer-events:none}
-.leaf>div{position:absolute;inset:0;-webkit-backface-visibility:hidden;backface-visibility:hidden}
-.leaf-b{transform:rotateY(180deg)}
+.leaf{position:absolute;z-index:20;left:0;top:0;width:529px;height:754px;transform-origin:100% 50%;pointer-events:none}
+/* وجه الغلاف وظهره نبدّل بينهم بالنص. بدون preserve-3d، لأنها تطيّح بعض المتصفحات */
+.leaf>div{position:absolute;inset:0}
+.leaf-b{transform:scaleX(-1);visibility:hidden}.leaf.back .leaf-b{visibility:visible}.leaf.back .leaf-f{visibility:hidden}
 .leaf-b .board{left:0;box-shadow:none}
 .leaf-b .pg{left:0;top:9px;right:auto}
 .leaf::after{content:none}

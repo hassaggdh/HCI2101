@@ -37,7 +37,14 @@
       return false;
     },
     edge(ed, end) { ed.focus({ preventScroll: true }); const r = document.createRange(), L = $$(LINE, ed), l = end ? L[L.length - 1] : L[0]; r.selectNodeContents(l || ed); r.collapse(!end); sel().removeAllRanges(); sel().addRange(r); },
-    rect() { const s = sel(); if (!s.rangeCount) return null; const r = s.getRangeAt(0).cloneRange(); r.collapse(false); const q = r.getClientRects(); if (q.length) return q[0]; const e = r.startContainer.nodeType === 1 ? r.startContainer.childNodes[r.startOffset] || r.startContainer : r.startContainer.parentElement; return (e.nodeType === 1 ? e : e.parentElement).getBoundingClientRect(); },
+    /* مكان المؤشر على الشاشة. لو المتصفح ما يرجّعه نقيس الحرف اللي جنبه، ولو ما عرفناه نرجّع لا شي: ما نحرّك الصفحة على تخمين */
+    rect() {
+      const s = sel(); if (!s.rangeCount) return null; const r = s.getRangeAt(0).cloneRange(); r.collapse(false); let L = r.getClientRects(); if (L.length) return L[L.length - 1];
+      const n = r.startContainer, o = r.startOffset, line = (e) => { const q = e.getBoundingClientRect(); return q.height && q.height < 90 ? q : null; };
+      if (n.nodeType === 3) { if (n.length) { const a = Math.max(0, Math.min(o, n.length) - 1); r.setStart(n, a); r.setEnd(n, a + 1); L = r.getClientRects(); if (L.length) return L[L.length - 1]; } return n.parentElement ? line(n.parentElement) : null; }
+      const k = n.childNodes[o] || n.childNodes[o - 1]; if (k && k.nodeType === 1) { const q = line(k); if (q) return q; } if (k && k.nodeType === 3) { r.selectNodeContents(k); L = r.getClientRects(); if (L.length) return n.childNodes[o] ? L[0] : L[L.length - 1]; }
+      return line(n);
+    },
     /* مكان المؤشر كعدد حروف، ونرجع له بعد ما ينرسم النص من جديد */
     offset(ed) { const s = sel(); if (!s.rangeCount || !ed.contains(s.focusNode)) return false; const r = document.createRange(); r.selectNodeContents(ed); r.setEnd(s.focusNode, s.focusOffset); return r.toString().length; },
     goto(ed, n) { const w = document.createTreeWalker(ed, NodeFilter.SHOW_TEXT); let t, u = 0; while ((t = w.nextNode())) { if (u + t.data.length >= n) { const r = document.createRange(); r.setStart(t, n - u); r.collapse(true); ed.focus({ preventScroll: true }); sel().removeAllRanges(); sel().addRange(r); return; } u += t.data.length; } C.edge(ed, true); },
@@ -124,17 +131,24 @@
     follow(i); return true;
   }
 
-  /* نافذة صغيرة أو لوحة مفاتيح مفتوحة: نخلي السطر ظاهر */
+  /* السطر اللي تكتب فيه يبقى ظاهر فوق لوحة المفاتيح. ما نحرّك شي إلا لو طلع المؤشر برا الجزء الظاهر، وبأقل مسافة */
+  let lift = 0; const raise = (y) => { y = Math.round(y); if (y === lift) return; lift = y; St().bk.style.translate = y ? `0 ${y}px` : ''; };
   function view() {
-    const v = window.visualViewport, S = St(); if (!v || !S.book) return M.ws.view && M.ws.view();
-    const gap = innerHeight - v.height - v.offsetTop, kb = gap > 120, ed = inEd(); S.el.classList.toggle('kb', kb); S.el.style.setProperty('--kb', Math.round(gap) + 'px');
-    if (S.zoom > 1 || !ed || !kb) { S.bk.style.translate = ''; if (S.zoom > 1 && ed) { const q = C.rect(), r = S.view.getBoundingClientRect(); const low = S.el.classList.contains('side') ? 70 : 150; if (q && (q.bottom > r.bottom - low || q.top < r.top + 10)) S.view.scrollTop += q.bottom - r.bottom + low + 90; if (q && (q.left < r.left + 6 || q.right > r.right - 6)) S.view.scrollLeft += q.left < r.left + 6 ? q.left - r.left - 90 : q.right - r.right + 90; } return; }
-    const q = C.rect(); if (!q) return;
-    const now = parseFloat((S.bk.style.translate || '0 0').split(' ')[1]) || 0, room = v.offsetTop + v.height - 116, top = 70 + v.offsetTop;
-    let y = now; if (q.bottom > room) y = now - (q.bottom - room) - 12; else if (q.top < top) y = Math.min(0, now + (top - q.top) + 12);
-    S.bk.style.translate = `0 ${Math.round(y)}px`;
+    const S = St(), V = M.screen; if (!S.book) { lift = 0; return M.ws.view && M.ws.view(); }
+    S.el.classList.toggle('kb', V.kb); const a = document.activeElement, on = a && a !== document.body && S.bk.contains(a) ? a : null; if (!on) return V.kb ? undefined : raise(0);
+    const q = on.isContentEditable ? C.rect() : on.getBoundingClientRect(); if (!q) return;
+    if (S.zoom > 1) {
+      raise(0); const r = S.view.getBoundingClientRect(), pad = V.kb ? 74 : S.el.classList.contains('side') ? 70 : 150, low = Math.min(r.bottom, V.low) - pad, top = Math.max(r.top, V.top) + 10;
+      if (q.bottom > low || q.top < top) S.view.scrollTop += q.bottom > low ? q.bottom - low + 40 : q.top - top - 40; if (q.left < r.left + 6 || q.right > r.right - 6) S.view.scrollLeft += q.left < r.left + 6 ? q.left - r.left - 90 : q.right - r.right + 90; return;
+    }
+    if (!V.kb) return raise(0); const low = V.low - 70, top = V.top + 64;
+    if (q.bottom > low) raise(lift - (q.bottom - low) - 26); else if (q.top < top) raise(Math.min(0, lift + top - q.top + 10));
   }
-  if (window.visualViewport) visualViewport.addEventListener('resize', () => setTimeout(view, 60));
+  M.on('screen', ({ turn, size }) => {
+    if (M.screen.kb) { if (size) St().book ? view() : M.ws.view(true); return; } if (!turn) return; if (St().book) St().el.classList.remove('kb'); raise(0);
+    /* نزّلت لوحة المفاتيح بزر الرجوع؟ يعني خلصت كتابة */
+    setTimeout(() => { const e = inEd(); if (!M.screen.kb && M.screen.finger && e && e === document.activeElement) e.blur(); }, 160);
+  });
 
   /* ---------- تعديل يدخل التراجع كخطوة وحدة ---------- */
   function edit(fn, ed = inEd() || (cur && $('.ed', cur))) {
@@ -252,7 +266,7 @@
 
   /* ---------- الأوامر ---------- */
   const E = (M.editor = {
-    get page() { return cur && cur.isConnected ? cur : null; },
+    get page() { return cur && cur.isConnected ? cur : null; }, get busy() { return own$; },
     ed: () => inEd(), edit, save, own, tidy, insert,
     /* المحرر اللي تشتغل عليه الأزرار: اللي فيه المؤشر، وإلا الصفحة النشطة */
     target() {
@@ -379,9 +393,9 @@
 
     root.addEventListener('focusin', (e) => {
       const ed = mine(e); if (!ed) return; const el = pageOf(ed);
-      if (cur !== el) settle(); cur = el; if (!long(el)) { St().focusPage(+el.dataset.i); M.emit('typing', el); } setTimeout(view, 250);
+      if (cur !== el) settle(); cur = el; if (!long(el)) { St().focusPage(+el.dataset.i); M.emit('typing', el); } setTimeout(view, 60);
     });
-    root.addEventListener('focusout', (e) => { if (!mine(e)) return; settle(); M.hist.close(); setTimeout(() => { if (!inEd() || !root.contains(document.activeElement)) { if (St().book) St().bk.style.translate = ''; M.emit('sel', null); } }, 60); });
+    root.addEventListener('focusout', (e) => { if (!mine(e)) return; settle(); M.hist.close(); setTimeout(() => { if (!inEd() || !root.contains(document.activeElement)) { if (St().book && !M.screen.kb) raise(0); M.emit('sel', null); } }, 60); });
 
     root.addEventListener('beforeinput', (e) => {
       const ed = mine(e); if (!ed || own$) return; const el = pageOf(ed);
@@ -435,18 +449,21 @@
       if (fs.length) { e.preventDefault(); if (el && el.dataset.i != null) M.obj.dropFiles(el, fs, e.clientX, e.clientY); }
     });
 
+    /* مربع المهمة تحت النقطة هذي؟ */
+    const boxAt = (e, x, y) => { const ed = mine(e), t = ed && e.target.closest('li'); if (!t || !t.parentElement.classList.contains('todo')) return null; const r = t.getBoundingClientRect(), k = r.width / t.offsetWidth || 1, rtl = getComputedStyle(t).direction === 'rtl'; return (rtl ? x > r.right - 32 * k : x < r.left + 32 * k) && y < r.top + 36 * k ? t : null; };
+    const tick = (t) => { const el = pageOf(t); own(el); settle(); M.hist.run(book(), long(el) ? M.ws.pids() : [el.dataset.pid], () => { t.classList.toggle('done'); if (!t.className) t.removeAttribute('class'); save(el); }); M.emit('todo'); };
     root.addEventListener('pointerdown', (e) => {
-      const ed = mine(e); if (!ed || e.button) return;
-      const t = e.target.closest('li,[data-t]'); if (!t) return; const r = t.getBoundingClientRect(), k = r.width / t.offsetWidth || 1, rtl = getComputedStyle(t).direction === 'rtl';
-      /* مربع المهمة */
-      if (t.tagName === 'LI' && t.parentElement.classList.contains('todo') && (rtl ? e.clientX > r.right - 30 * k : e.clientX < r.left + 30 * k) && e.clientY < r.top + 32 * k) {
-        e.preventDefault(); const el = pageOf(ed); own(el); settle(); M.hist.run(book(), long(el) ? M.ws.pids() : [el.dataset.pid], () => { t.classList.toggle('done'); if (!t.className) t.removeAttribute('class'); save(el); }); M.emit('todo'); return;
-      }
+      if (e.button || !mine(e)) return; if (e.pointerType !== 'touch') { const b = boxAt(e, e.clientX, e.clientY); if (b) { e.preventDefault(); return tick(b); } }
       /* نقطة الوقت بالهامش */
-      if (t.dataset.t && e.clientX > r.right + 4 * k && M.voice) { e.preventDefault(); M.voice.seekTo(t.dataset.t); }
+      const t = e.target.closest('[data-t]'); if (!t) return; const r = t.getBoundingClientRect(), k = r.width / t.offsetWidth || 1; if (e.clientX > r.right + 4 * k && M.voice) { e.preventDefault(); M.voice.seekTo(t.dataset.t); }
     });
+    /* باللمس: لمسة على المربع بس، عشان ما يتعلّم وأنت تنزل بالصفحة، وما تفتح لوحة المفاتيح */
+    let tap = null;
+    root.addEventListener('touchstart', (e) => { const p = e.touches[0]; tap = e.touches.length === 1 ? { t: boxAt(e, p.clientX, p.clientY), x: p.clientX, y: p.clientY } : null; if (tap && !tap.t) tap = null; }, { passive: true });
+    root.addEventListener('touchmove', (e) => { const p = e.touches[0]; if (tap && Math.hypot(p.clientX - tap.x, p.clientY - tap.y) > 9) tap = null; }, { passive: true });
+    root.addEventListener('touchend', (e) => { if (!tap) return; const { t } = tap; tap = null; e.preventDefault(); if (navigator.vibrate) navigator.vibrate(8); tick(t); });
     root.addEventListener('click', (e) => {
-      const a = e.target.closest('.ed a'); if (a && (e.ctrlKey || e.metaKey || !a.isContentEditable)) { window.open(a.href, '_blank', 'noopener'); return; }
+      const a = e.target.closest('.ed a'); if (a && (e.ctrlKey || e.metaKey || !a.isContentEditable || a.closest('.ed').inputMode === 'none')) { window.open(a.href, '_blank', 'noopener'); return; }
       const t = e.target.closest('[data-tpl]'); if (t) E.template(t.dataset.tpl, pageOf(t));
     });
   });

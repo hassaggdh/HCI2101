@@ -14,8 +14,8 @@
   M.find = {
     open(start = '') {
       if (box) return; M.emit('settle'); M.menuClose();
-      const inp = h('input', { type: 'search', placeholder: 'دوّر في كل كتبك ودروسك', 'aria-label': 'بحث', value: start, id: 'find-q', autocomplete: 'off' }), list = h('div.fd-l', { role: 'listbox' });
-      box = M.sheet([h('div.fd-h', h('i', { html: M.ic('search', 22) }), inp), list], { cls: 'find', label: 'بحث', onclose: () => (box = null) });
+      const inp = h('input', { type: 'search', placeholder: 'دوّر في كل كتبك ودروسك', 'aria-label': 'بحث', value: start, id: 'find-q', autocomplete: 'off', enterKeyHint: 'search' }), list = h('div.fd-l', { role: 'listbox' });
+      box = M.sheet([h('div.fd-h', h('i', { html: M.ic('search', 22) }), inp, h('button.fd-x', { type: 'button', onclick: () => box.close() }, 'إلغاء')), list], { cls: 'find', label: 'بحث', onclose: () => (box = null) });
       let i = 0, rows = [];
       const pick = (r) => { box.close(); r.go(); };
       const mark = () => $$('.fd-r', list).forEach((e, k) => { e.setAttribute('aria-selected', String(k === i)); if (k === i) e.scrollIntoView({ block: 'nearest' }); });

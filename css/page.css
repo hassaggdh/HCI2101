@@ -61,8 +61,9 @@
 .ed code{font:15px/1 ui-monospace,Consolas,monospace;background:rgba(90,110,170,.13);border-radius:4px;padding:2px 5px}
 .ed ul,.ed ol{padding-inline-start:0;list-style-position:outside}
 .ed li{margin-inline-start:27px}
-.ed ul{list-style-type:"•  "}
-.ed ul ul{list-style-type:"–  "}
+/* نقاط المتصفح نفسها: لو كتبناها نص، Safari يلصقها بالكلام */
+.ed ul{list-style-type:disc}
+.ed ul ul{list-style-type:circle}
 .ed ol{list-style-type:arabic-indic}
 .ed li::marker{color:var(--c-red)}
 .ed blockquote{padding-inline:14px;border-inline-start:3px solid var(--c-red);opacity:.92}
@@ -86,7 +87,9 @@
 .ed ul.todo>li{position:relative;margin-inline-start:0;padding-inline-start:31px}
 .ed ul.todo>li::before{content:"";position:absolute;inset-inline-start:2px;top:calc(var(--bl) - 14px);width:18px;height:18px;border:2px solid var(--ink);border-radius:5px 4px 6px 4px;opacity:.75;cursor:pointer;transition:background .15s}
 .ed ul.todo>li.done{color:color-mix(in srgb,currentColor 48%,transparent);text-decoration:line-through;text-decoration-thickness:1.5px}
-.ed ul.todo>li.done::after{content:"";position:absolute;inset-inline-start:3px;top:calc(var(--bl) - 22px);width:23px;height:25px;pointer-events:none;background:var(--c-grn);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 26'%3E%3Cpath d='M3 15c2 1.600 4 4 5.200 6.600C11 13 15.500 6.500 22 2' fill='none' stroke='%23000' stroke-width='3.400' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 26'%3E%3Cpath d='M3 15c2 1.600 4 4 5.200 6.600C11 13 15.500 6.500 22 2' fill='none' stroke='%23000' stroke-width='3.400' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}
+.ed ul.todo>li.done::before{background:var(--c-grn);border-color:var(--c-grn);opacity:1}
+/* الصح داخل المربع: نفس مكانه ومقاسه بالضبط */
+.ed ul.todo>li.done::after{content:"";position:absolute;inset-inline-start:2px;top:calc(var(--bl) - 14px);width:18px;height:18px;pointer-events:none;background:var(--paper);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M4.600 9.500l3 3.100 5.800-6.900' fill='none' stroke='%23000' stroke-width='2.300' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M4.600 9.500l3 3.100 5.800-6.900' fill='none' stroke='%23000' stroke-width='2.300' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% no-repeat}
 
 /* فسفوري: طرف الخط أغمق شوي مثل القلم الحقيقي */
 .ed mark{color:inherit;padding:1px 5px;margin:0 -3px;border-radius:7px 3px 9px 4px;-webkit-box-decoration-break:clone;box-decoration-break:clone;background:linear-gradient(97deg,rgba(var(--h),.35) 0,rgba(var(--h),.92) 5px,rgba(var(--h),.7) 14px,rgba(var(--h),.62) calc(100% - 12px),rgba(var(--h),.9) calc(100% - 3px),rgba(var(--h),.5)) center/100% 74% no-repeat}
@@ -107,12 +110,12 @@
 .reviewing .ed .hid.good{--tp:60,176,104}
 
 /* ---------- الصور ---------- */
-.ed figure.pic{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;height:calc(var(--rows)*32px);clear:both;cursor:grab;-webkit-user-select:none;user-select:none;touch-action:pan-y}
+.ed figure.pic{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;height:calc(var(--rows)*32px);clear:both;cursor:grab;-webkit-user-select:none;user-select:none}.stage .ed figure.pic.sel{touch-action:none}
 .ed figure.pic[data-a=r]{float:right;width:var(--w);margin-left:16px;clear:none}
 .ed figure.pic[data-a=l]{float:left;width:var(--w);margin-right:16px;clear:none}
 .ed::after{content:"";display:block;clear:both}
 .print{position:relative;display:block;width:var(--w);max-width:100%;padding:7px;background:#fff;rotate:var(--tilt,0deg);box-shadow:0 1px 1px rgba(45,35,20,.16),0 5px 14px rgba(45,35,20,.24)}
-.print img{display:block;width:100%;aspect-ratio:var(--ir,1.4);object-fit:cover;background:#eceae4}
+.print img{display:block;width:100%;aspect-ratio:var(--ir,1.4);object-fit:cover;background:#eceae4;color:transparent}
 .print.lost img{opacity:0}
 .print.lost::after{content:"الصورة على جهاز ثاني";position:absolute;inset:7px;display:grid;place-items:center;background:#eceae4;color:#6a675f;font:14px/1.5 var(--f-ui);text-align:center}
 .tape{position:absolute;z-index:1;left:50%;top:-12px;width:88px;height:24px;margin-left:-44px;rotate:-1.6deg;opacity:.9;box-shadow:0 1px 2px rgba(40,25,10,.18);background:repeating-linear-gradient(115deg,rgba(238,206,120,.94) 0 6px,rgba(248,226,164,.94) 6px 12px);clip-path:polygon(0 10%,2.500% 0,5% 12%,7.500% 2%,10% 9%,90% 2%,93% 11%,95.500% 0,98% 9%,100% 2%,98.500% 28%,100% 50%,98% 72%,100% 98%,97% 90%,94% 100%,91% 92%,9% 100%,6% 91%,3% 100%,0 90%,1.800% 66%,0 44%,2% 26%)}
@@ -169,7 +172,7 @@
 
 /* ---------- الفهرس ---------- */
 .toc-h{position:absolute;top:42px;right:46px;font:700 30px/44px var(--f);color:var(--c-red)}
-.toc{position:absolute;top:128px;right:46px;left:36px;bottom:40px;overflow:auto;scrollbar-width:none;font-family:var(--f)}
+.toc{touch-action:pan-y;position:absolute;top:128px;right:46px;left:36px;bottom:40px;overflow:auto;scrollbar-width:none;font-family:var(--f)}
 .toc-r{display:flex;align-items:baseline;gap:8px;width:100%;height:32px;font-size:var(--fs);line-height:32px;color:var(--ink);text-align:start}
 .toc-r.sub{padding-inline-start:24px;font-size:calc(var(--fs)*.9)}
 .toc-r.soft .toc-t{opacity:.62}

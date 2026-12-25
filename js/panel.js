@@ -18,11 +18,15 @@
       pens.addEventListener('click', (e) => { const b = e.target.closest('.pen'); if (!b) return; const k = b.dataset.k, s = getSelection(), ed = M.ws.ed; if (ed && !s.isCollapsed && ed.contains(s.anchorNode)) { M.editor.run('hl', 'h-' + k); return; } P.arm(P.pen === k ? null : k); });
       addEventListener('pointerup', () => { if (!P.pen) return; setTimeout(() => { const s = getSelection(), ed = M.ws.ed; if (ed && P.pen && !s.isCollapsed && ed.contains(s.anchorNode) && s.toString().trim()) { M.editor.run('hl', 'h-' + P.pen, true); getSelection().collapseToEnd(); } }, 0); });
       M.ws.doc.addEventListener('keydown', (e) => { if (e.key === 'Escape' && P.pen) { e.preventDefault(); e.stopPropagation(); P.arm(null); } }, true);
-      $('#w-side').addEventListener('click', () => M.ws.el.classList.toggle('paneled')); $('#w-shade').addEventListener('click', () => M.ws.el.classList.remove('paneled'));
-      const later = M.debounce(P.draw, 120); M.on('doc', later); M.on('lesson', () => { P.arm(null); P.draw(); }); M.on('words', later); M.on('ws-closing', () => { P.arm(null); M.ws.el.classList.remove('paneled'); });
+      const g = h('i.grip', { 'aria-hidden': 'true' }); el.prepend(g); M.pull(el, g, P.close);
+      $('#w-side').addEventListener('click', () => (M.ws.el.classList.contains('paneled') ? P.close() : P.open())); $('#w-shade').addEventListener('click', P.close);
+      const later = M.debounce(P.draw, 120); M.on('doc', later); M.on('lesson', () => { P.arm(null); P.draw(); }); M.on('words', later); M.on('ws-closing', () => { P.arm(null); P.close(); });
     },
-    arm(k) { P.pen = k; for (const b of $$('.pen', pens)) b.setAttribute('aria-pressed', String(b.dataset.k === k)); M.ws.el.classList.toggle('marking', !!k); if (k) { M.ws.el.style.setProperty('--mk', M.MARKS[k][1]); M.ws.el.classList.remove('paneled'); M.toast(`حدّد أي كلام ويتلوّن «${M.MARKS[k][0]}»`, 2600); } },
-    show(t) { tab = t; M.pref.set('ptab', t); M.ws.el.classList.add('paneled'); P.draw(); },
+    /* اللوحة تطلع فوق الدرس بالشاشات الأضيق، وزر الرجوع يقفلها */
+    open() { M.screen.hide(); M.ws.el.classList.add('paneled'); P.off(); P.off = M.onBack(P.close); }, off() {},
+    close() { M.ws.el.classList.remove('paneled'); P.off(); P.off = () => {}; },
+    arm(k) { P.pen = k; for (const b of $$('.pen', pens)) b.setAttribute('aria-pressed', String(b.dataset.k === k)); M.ws.el.classList.toggle('marking', !!k); if (k) { M.ws.el.style.setProperty('--mk', M.MARKS[k][1]); P.close(); M.toast(`حدّد أي كلام ويتلوّن «${M.MARKS[k][0]}»`, 2600); } },
+    show(t) { tab = t; M.pref.set('ptab', t); P.open(); P.draw(); },
     draw() {
       if (!M.ws.book) return; const b = M.ws.book, ed = M.ws.ed, L = marks(ed), W = b.lessons.flatMap((l) => (wide || l.id === M.ws.id ? (l.w || []).map((w) => ({ w, l, b })) : [])), H = $$('h1,h2', ed).filter((x) => x.textContent.trim());
       const n = {}; for (const m of L) n[m.k] = (n[m.k] || 0) + 1; for (const x of $$('.pen', pens)) $('.pen-n', x).textContent = n[x.dataset.k] ? M.ar(n[x.dataset.k]) : '';
@@ -40,7 +44,7 @@
         for (const x of W) { const m = h('input.wm', { type: 'text', value: x.w.b, dir: 'auto', placeholder: 'اكتب معناها', 'aria-label': 'معنى ' + x.w.a, maxLength: 160, onchange: () => { x.w.b = m.value.trim(); x.w.u = Date.now(); T.setLesson(b, x.l, {}); } }); body.append(h('div.wr', h('button.wa', { type: 'button', dir: 'auto', title: 'وريني مكانها', onclick: () => go(x.l, { t: x.w.a }) }, x.w.a), h('button.icb', { type: 'button', 'aria-label': 'انطق ' + x.w.a, html: M.ic('speak', 18), onclick: () => M.say(x.w.a) }), h('button.icb', { type: 'button', 'aria-label': 'شيل ' + x.w.a, html: M.ic('x', 16), onclick: () => M.words.del(x) }), m)); }
       } else {
         if (!H.length) body.append(h('p.pe', 'عناوين الدرس تطلع هنا. اكتب # ومسافة بأول السطر ويصير عنوان.'));
-        for (const x of H) body.append(h('button.oc' + (x.tagName === 'H2' ? '.sub' : ''), { type: 'button', dir: 'auto', onclick: () => { M.ws.reveal(x); M.ws.el.classList.remove('paneled'); } }, x.textContent.trim()));
+        for (const x of H) body.append(h('button.oc' + (x.tagName === 'H2' ? '.sub' : ''), { type: 'button', dir: 'auto', onclick: () => { M.ws.reveal(x); P.close(); } }, x.textContent.trim()));
       }
       body.scrollTop = y; const c = M.cards.count(b, wide ? null : M.ws.id), f = $('#w-cards'); f.hidden = !c; $('span', f).textContent = `راجع ${M.n(c, ['بطاقة وحدة', 'بطاقتين', 'بطاقات', 'بطاقة'])}`; f.onclick = () => M.cards.open(b, wide ? null : M.ws.id);
     },
@@ -53,7 +57,7 @@
     return out;
   }
   function go(l, m) {
-    M.ws.el.classList.remove('paneled'); if (l.id !== M.ws.id) M.ws.show(l.id); const find = () => { const L = marks(M.ws.ed); return (m.k && L.find((x) => x.n === m.n || (x.t === m.t && x.k === m.k)) || {}).n; }, n = find(); if (n) return M.ws.reveal(n); M.find.flash(m.t);
+    P.close(); if (l.id !== M.ws.id) M.ws.show(l.id); const find = () => { const L = marks(M.ws.ed); return (m.k && L.find((x) => x.n === m.n || (x.t === m.t && x.k === m.k)) || {}).n; }, n = find(); if (n) return M.ws.reveal(n); M.find.flash(m.t);
   }
   /* درس جديد فيه المهم بس، مرتب حسب معنى اللون */
   function digest(all) {

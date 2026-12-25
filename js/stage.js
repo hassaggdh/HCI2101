@@ -33,7 +33,8 @@
         h('div.grab.l', { data: { d: 1 } }), h('div.grab.r', { data: { d: -1 } }), h('div.corner.l', { data: { d: 1 } }), h('div.corner.r', { data: { d: -1 } }));
       pad = h('div.st-pad', bk); view = h('div.st-view', { id: 'view' }, pad);
       el.prepend(view);
-      addEventListener('resize', () => { if (St.state === 'open') { St.fit(); } });
+      /* لوحة المفاتيح ما تصغّر الدفتر، بس ترفعه (editor.js) */
+      addEventListener('resize', () => { if (St.state === 'open' && !M.screen.kb) St.fit(); });
       const click = (e) => { const t = e.target.closest('[data-go]'); if (t) St.goPage(+t.dataset.go); };
       bk.addEventListener('click', click);
       for (const s of [slotR, slotL]) s.addEventListener('pointerdown', () => { const p = s.firstElementChild; if (p && p.dataset.i != null) St.focusPage(+p.dataset.i); }, true);
@@ -83,10 +84,12 @@
       const run = (St.panRun = (St.panRun || 0) + 1);
       await M.tween(ms, (k) => { if (run === St.panRun) { St.pan = M.lerp(a, side, k); St.lay(); } }, M.ease);
     },
-    setZoom(z) {
-      z = clamp(z, 1, 2.2); if (Math.abs(z - 1) < 0.06) z = 1;
+    /* at: قرصة بالأصابع. النقطة b من الدفتر تبقى تحت الإصبعين c */
+    setZoom(z, at) {
+      z = clamp(z, 1, 2.6); if (Math.abs(z - 1) < 0.08) z = 1;
       St.zoom = z; St.fit();
-      if (z > 1) St.aim(); else view.scrollLeft = view.scrollTop = 0;
+      if (z > 1 && at) { const r = view.getBoundingClientRect(); view.scrollTo(St.x + at.b[0] * St.s - (at.c.x - r.left), St.y + at.b[1] * St.s - (at.c.y - r.top)); if (St.single) { const i = St.at(St.spread, at.b[0] < 529 ? 1 : 0); St.side = i % 2 ? 1 : 0; St.focusPage(i); St.nav(); } }
+      else if (z > 1) St.aim(); else { view.scrollLeft = view.scrollTop = 0; if (St.single) { St.pan = St.side; St.lay(); } }
       M.emit('zoom', z);
     },
     /* وهو مكبّر: نجيب الصفحة اللي أنت عليها، ومن الجهة اللي تبدأ منها سطورها */
@@ -188,7 +191,7 @@
       M.emit('book-open', b);
       M.route.go(2, b, i);
       await swing(1, o.from);
-      St.state = 'open'; el.classList.remove('opening');
+      St.state = 'open'; el.classList.remove('opening'); M.screen.lock(true);
       St.fit(); St.nav();
       M.emit('book-ready', b);
     },
@@ -199,7 +202,7 @@
       St.state = 'moving'; if (St.zoom > 1) St.setZoom(1);
       el.classList.add('closing');
       M.emit('book-closing', St.book);
-      const b = St.book;
+      const b = St.book; if (o.to !== 'ws') M.screen.lock(false);
       /* للدروس: يطيح مكان الورقة. للمكتب: يرجع مكانه */
       const r = view.getBoundingClientRect(), k = (r.height / 754) * 0.9, to = o.to === 'ws' ? { x: r.left + r.width / 2 - 264 * k, y: r.top + 24, w: 529 * k, r: 0 } : M.desk.rectOf(b.id);
       await swing(0, to);
@@ -221,7 +224,7 @@
     const leaf = h('div.leaf', h('div.leaf-f', cover, sf), h('div.leaf-b', h('div.board.r'), M.flip.clone(slotR.firstElementChild), sb));
     const base = M.cover(b); base.style.zIndex = '-1'; $('.cv-label', base).remove(); $('.cv-band', base).remove();
     const sh = h('div.fold-sh');
-    bk.append(sh, leaf); bk.prepend(base); bk.classList.add('d3', 'shut');
+    bk.append(sh, leaf); bk.prepend(base); bk.classList.add('shut');
     $('.board.l', bk).style.visibility = 'hidden';
     const T = open ? { fly: 600, band: [440, 230], turn: [610, 800] } : { turn: [0, 640], band: [560, 190], fly: 560, fly0: 690 };
     const total = open ? 1410 : 1250;
@@ -229,7 +232,7 @@
       const e = M.ease(fly), arc = Math.sin(Math.PI * e) * -26, x1 = M.lerp(xc, xo, M.ease(f));
       St.move(M.lerp(f0.x, x1, e), M.lerp(f0.y, y, e) + arc, M.lerp(f0.s, s, e), f0.r * (1 - e));
       const a = 180 * M.ease(f);
-      leaf.style.transform = `translateZ(1px) rotateY(${a.toFixed(2)}deg)`;
+      leaf.style.transform = `perspective(2400px) rotateY(${a.toFixed(2)}deg)`; leaf.classList.toggle('back', a > 90);
       sf.style.opacity = (Math.sin(Math.PI * clamp(a / 180)) * 0.5).toFixed(3); sb.style.opacity = (0.55 * (1 - clamp((a - 90) / 90))).toFixed(3);
       sh.style.opacity = (a < 2 ? 0 : 0.95 * (1 - a / 180)).toFixed(3);
       band.style.transform = `translateX(${-92 * bd}px) scaleX(${1 - 0.5 * bd}) skewY(${-7 * bd}deg)`; band.style.opacity = clamp(1.5 * (1 - bd));
@@ -237,6 +240,6 @@
     };
     if (open) { pose(0, 0, 0); await M.tween(total, (k) => { const t = k * total; pose(clamp((t - T.turn[0]) / T.turn[1]), clamp(t / T.fly), clamp((t - T.band[0]) / T.band[1])); }); pose(1, 1, 1); }
     else { pose(1, 1, 1); await M.tween(total, (k) => { const t = k * total; pose(1 - clamp((t - T.turn[0]) / T.turn[1]), 1 - clamp((t - T.fly0) / T.fly), 1 - clamp((t - T.band[0]) / T.band[1])); }); }
-    leaf.remove(); base.remove(); sh.remove(); $('.board.l', bk).style.visibility = ''; bk.classList.remove('d3', 'shut');
+    leaf.remove(); base.remove(); sh.remove(); $('.board.l', bk).style.visibility = ''; bk.classList.remove('shut');
   }
 }

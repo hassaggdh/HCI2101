@@ -6,7 +6,7 @@
 .in-ws{overflow:hidden}
 .in-ws .desk,.in-ws .top{visibility:hidden;opacity:0;pointer-events:none}
 .ws{--pp:#fffdf8;--ptx:#1a2140;--ptx2:#5d6478;--phr:#e7e2d5;--phv:#f1ede2;
-  position:fixed;inset:0;z-index:28;display:grid;grid-template:auto minmax(0,1fr)/minmax(248px,1fr) minmax(0,820px) minmax(280px,1fr);color:var(--on-mat);opacity:var(--in,1);transition:opacity .18s}
+  position:fixed;inset:var(--vt) 0 var(--vb);z-index:28;display:grid;grid-template:auto minmax(0,1fr)/minmax(248px,1fr) minmax(0,820px) minmax(280px,1fr);color:var(--on-mat);opacity:var(--in,1);transition:opacity .18s}
 [data-theme=dark] .ws{--pp:#20242b;--ptx:#eef0f4;--ptx2:#a7afbd;--phr:#343a45;--phv:#2b3039}
 .ws.out{opacity:0}
 .ws.fold .ws-m{opacity:0}
@@ -20,14 +20,14 @@
 .ws-bk b{font:700 21px/1.5 var(--f-d);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .chip.go{padding:0 16px 0 18px;background:var(--yel);color:#1d1a08;font-weight:700}
 .chip.go:hover{background:#ffe978}
-#w-side{display:none}
+#w-side,#w-rvw{display:none}
 
 /* ---------- الدروس: فواصل طالعة من طرف الكتاب ---------- */
 .ws-l{position:relative;z-index:1;display:grid;grid-template-rows:auto minmax(0,1fr);justify-self:end;width:min(300px,100%);min-height:0;margin-inline-end:-10px;padding-inline-start:16px}
 .ws-l>header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:2px 2px 10px 22px}
 .ws-l h2{font:700 22px/1.5 var(--f-d)}
 .ws-l h2 small{margin-inline-start:4px;font:500 16px/1 var(--f-ui);color:var(--on-mat-2)}
-#w-add{gap:5px;padding:0 14px 0 16px}
+#w-add{gap:5px;padding:0 14px 0 16px}#w-add .xl{display:none}
 .ls-l{display:flex;flex-direction:column;gap:7px;min-height:0;overflow:hidden auto;padding-bottom:26px;scrollbar-width:none}
 .ls{position:relative;display:flex;flex:none;margin-inline-start:12px;border-radius:0 13px 13px 0;background:color-mix(in srgb,var(--mat) 78%,#03130e);color:var(--on-mat);transition:margin .2s var(--ez),background .15s;touch-action:pan-y;-webkit-user-select:none;user-select:none}
 .ls:hover{background:color-mix(in srgb,var(--mat) 66%,#03130e)}
@@ -59,7 +59,7 @@
 .ws .ib.bt{justify-content:space-between;min-width:112px;padding-inline:12px 8px;font-weight:500}
 .ws-bar .sp,.bub .sp{flex:none;width:1px;height:22px;margin:0 5px;background:var(--phr)}
 .ws-bar .tt{display:flex;align-items:center}.ws-bar .tt[hidden]{display:none}
-.ws-bar .nar{display:none}
+.ws-bar .nar,.ws .kbd,.ws-rb{display:none}
 .ws-s{min-height:0;overflow:hidden auto;overscroll-behavior:contain;scrollbar-color:var(--phr) transparent;cursor:text}
 .ws .nols{display:none;place-content:center;justify-items:center;gap:14px;height:100%;color:var(--ptx2);font-size:18px;cursor:default}
 .ws.empty .nols{display:grid}.ws.empty .doc,.ws.empty .ws-bar{display:none}
@@ -67,7 +67,9 @@
 /* ---------- الدرس ---------- */
 .doc{--ink:#1a2140;--bl:25px;--paper:var(--pp);--f:"Thmanyah Serif Text",serif;--fs:19.5px;max-width:720px;margin-inline:auto;padding:26px 44px 0;color:var(--ink)}
 [data-theme=dark] .doc{--ink:#eceef3;--c-red:#ff938a;--c-org:#ffb869;--c-grn:#80dfa5;--c-blu:#93c4ff;--c-pur:#d3aaff;--h-y:158,134,0;--h-g:38,120,60;--h-b:24,98,158;--h-p:156,50,104;--h-o:162,90,10}
-.ttl-i{display:block;width:100%;padding:0;border:0;background:none;color:inherit;resize:none;overflow:hidden;outline:none;font:900 40px/1.42 var(--f-d)}
+.ttl-w{display:grid;font:900 40px/1.42 var(--f-d)}
+.ttl-w::after{content:attr(data-v) " ";grid-area:1/1;visibility:hidden;white-space:pre-wrap;overflow-wrap:anywhere;padding-bottom:.14em}
+.ttl-i{grid-area:1/1;display:block;width:100%;height:100%;padding:0 0 .14em;border:0;background:none;color:inherit;resize:none;overflow:hidden;overflow-wrap:anywhere;outline:none;font:inherit}
 .ttl-i::placeholder{color:var(--ptx2);opacity:.5}
 .meta{display:flex;flex-wrap:wrap;align-items:center;gap:2px 18px;min-height:44px;margin-bottom:14px;color:var(--ptx2);font-size:14.5px}
 .meta span:empty{display:none}
@@ -85,8 +87,7 @@
 .ws .ed li{margin-block:2px;margin-inline-start:28px}
 .ws .ed ul:not(.todo)>li::marker{font-size:1.25em}
 .ws .ed ul.todo>li{margin-inline-start:0;padding-inline-start:35px}
-.ws .ed ul.todo>li::before{top:8px;width:20px;height:20px}
-.ws .ed ul.todo>li.done::after{top:0}
+.ws .ed ul.todo>li::before,.ws .ed ul.todo>li.done::after{top:8px;width:20px;height:20px}
 .ws .ed blockquote{margin-block:14px;padding:2px 18px;border-inline-start:4px solid var(--phr);opacity:1;color:color-mix(in srgb,var(--ink) 84%,transparent)}
 .ws .ed blockquote+blockquote:not([data-k]){margin-top:-14px}
 .ws .ed blockquote[data-k]{padding:10px 20px 13px;border:0;border-radius:14px;color:var(--ink);background:color-mix(in srgb,var(--k) 10%,var(--pp))}
@@ -126,6 +127,14 @@
 .starts div{display:flex;flex-wrap:wrap;gap:8px}
 .starts button{min-height:44px;padding:0 17px;border-radius:12px;background:var(--phv);color:var(--ink);font-weight:500}
 .starts button:hover{background:var(--phr)}
+/* آخر الدرس: اللي بعده واللي قبله */
+.nx{display:flex;gap:10px;margin-top:34px;cursor:default}
+.nx button{flex:1;min-width:0;min-height:66px;padding:8px 18px 10px;border-radius:14px;background:var(--phv);text-align:start}
+.nx button:hover{background:var(--phr)}
+.nx small,.nx b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nx small{color:var(--ptx2);font-size:14px;line-height:1.6}.nx b{font-weight:700;font-size:17px;line-height:1.5}
+.nx .nx-p{flex:0 1 34%}
+.doc.blank .nx,.nx:empty{display:none}
 .tail{height:max(180px,34vh)}
 
 /* ---------- فوق التحديد ---------- */
@@ -133,12 +142,12 @@
 .bub .sp{background:rgba(255,255,255,.18)}
 .ws .bub .ib:hover{background:rgba(255,255,255,.13)}
 /* باللمس: شريط تحت، فوق لوحة المفاتيح. الترجمة والأقلام أول، والباقي بعدها */
-.bub.btm{left:50%;bottom:calc(var(--kb,0px) + max(12px,env(safe-area-inset-bottom)));translate:-50% 0;max-width:calc(100vw - 16px);overflow-x:auto;scrollbar-width:none;animation-name:rise}
+.bub.btm{left:50%;bottom:calc(var(--vb) + max(12px,var(--sab)));translate:-50% 0;max-width:calc(100vw - 16px);overflow-x:auto;scrollbar-width:none;animation-name:rise}
 .bub.btm::-webkit-scrollbar{display:none}
 .bub.btm [data-c=bold],.bub.btm [data-c=hid]{order:2}.bub.btm .sp{display:none}
 @keyframes rise{from{opacity:0;transform:translateY(12px)}}
 .ws .bub .ib[aria-pressed=true]{background:rgba(255,255,255,.2);color:#ffe05c}
-.hb{position:relative;width:34px;height:40px}
+.hb{position:relative;flex:none;width:34px;height:40px}
 .hb::before{content:"";position:absolute;inset:8px 5px;border-radius:7px 5px 8px 5px;background:var(--c)}
 .hb:hover::before{inset:6px 3px}.hb[aria-pressed=true]::before{box-shadow:0 0 0 2.5px #191d24,0 0 0 5px #fff}
 .slash{min-width:236px;max-height:min(352px,50vh)}
@@ -149,7 +158,7 @@
 .mn-c.pal{--ink:#1a2140;justify-content:space-between}.mn-c button[aria-pressed=true]{outline:3px solid var(--blue);outline-offset:2px}
 
 /* ---------- الترجمة ---------- */
-.trc{position:fixed;z-index:85;width:min(432px,calc(100vw - 16px));max-height:min(440px,calc(100dvh - 24px));overflow:auto;padding:12px 16px 14px;border-radius:18px;background:var(--panel);color:var(--tx);box-shadow:var(--sh-2);animation:pop .16s var(--ez)}
+.trc{position:fixed;z-index:85;width:min(432px,calc(100vw - 16px));max-height:min(440px,calc(var(--vh) - 24px));overflow:auto;padding:12px 16px 14px;border-radius:18px;background:var(--panel);color:var(--tx);box-shadow:var(--sh-2);animation:pop .16s var(--ez)}
 .trc-q{display:flex;align-items:flex-start;gap:8px;color:var(--tx-2);font-size:15.5px;line-height:1.65}
 .trc-q span{flex:1;padding-top:8px}
 .trc-a{min-height:34px;font:500 22px/1.65 "Thmanyah Serif Text",var(--f-ui);overflow-wrap:anywhere}
@@ -236,6 +245,7 @@
 .cd-s{position:absolute;left:14px;top:9px;color:#5b6485}
 .cd-f{display:flex;justify-content:center;gap:10px;padding-top:20px}
 .cd-f .btn{min-width:150px;min-height:50px}.cd-f .btn.p{background:#fff;color:#16302a}.cd-f .no{background:#ffdcd8;color:#8d1d17}.cd-f .yes{background:#cff3dd;color:#135a37}.cd-f .btn.q{background:none;color:var(--on-mat)}
+.cd-f .btn{transition:transform .15s,opacity .15s}.cd-f[data-go=yes] .yes,.cd-f[data-go=no] .no{transform:scale(1.05)}.cd-f[data-go=yes] .no,.cd-f[data-go=no] .yes{opacity:.35}
 
 /* ---------- شاشات أضيق ---------- */
 @media(max-width:1239px){
@@ -248,28 +258,82 @@
   .ws-p{position:absolute;z-index:30;top:0;bottom:0;left:0;width:min(336px,88vw);padding-top:max(16px,env(safe-area-inset-top));background:var(--mat);box-shadow:var(--sh-2);transform:translateX(-105%);visibility:hidden;transition:transform .26s var(--ez),visibility 0s .26s}
   .ws.paneled .ws-p{transform:none;visibility:visible;transition:transform .26s var(--ez)}
 }
+/* ورقة أضيق: كل الأدوات تبقى ظاهرة بدون سحب */
+@media(min-width:760px) and (max-width:1180px),(min-width:1240px) and (max-width:1345px){
+  .ws-bar{gap:0;padding-inline:8px}.ws-bar .sp{margin:0 3px}.ws-bar .ib{min-width:36px;padding:0 7px}.ws-bar .ib.bt{min-width:98px;padding-inline:9px 5px}
+  .ws-bar [data-c=ins] span,.ws-bar [data-c=rec]:not(.on) span{display:none}
+}
 @media(max-width:900px){.doc{padding-inline:30px}.ws-top .wide{display:none}}
 @media(max-width:759px){
   #w-read{display:none}
   .ws,.ws.focus{grid-template:auto minmax(0,1fr)/minmax(0,1fr)}
   .ws-top{padding-inline:8px;gap:5px}.ws-top .lb{display:none}#w-back{padding:0}
   .ws-bk{padding:0 6px;gap:8px}.ws-bk b{font-size:18px}
-  .chip.go{padding:0 13px}.ws-top .chip{min-width:42px}.ws-top .lg,#w-time,#w-redo{display:none}
+  .chip.go{padding:0 13px}.ws-top .chip{min-width:44px}.ws-top .lg,#w-time,#w-redo,#w-side{display:none}
   .ws-l,.ws-m{grid-area:2/1}
-  .ws-l{display:none;margin:0;padding:4px 14px 0}
-  .ws.pick .ws-l{display:grid}.ws.pick .ws-m,.ws.pick #w-side,.ws.pick #w-undo,.ws.pick #w-redo{display:none}
-  .ls{margin-inline-start:0;border-radius:13px}.ls-n{width:46px}.ls-b{min-height:68px}.ls[aria-current]{background:color-mix(in srgb,var(--mat) 78%,#03130e);color:var(--on-mat);box-shadow:none}.ls[aria-current] small{color:var(--on-mat-2)}
-  .ws-l>header{padding-inline:2px}
-  .ws-m{padding:6px 5px 0;border-radius:16px 16px 0 0}.ws-pp{border-radius:11px 11px 0 0;grid-template-rows:minmax(0,1fr) auto}
-  .ws-s{order:-1}
-  .doc{--fs:18.5px;padding:18px 26px 0 20px}.ttl-i{font-size:31px}
-  .ws-bar{padding:5px 8px max(5px,env(safe-area-inset-bottom));border-top:1px solid var(--phr)}
-  .ws .ib{min-width:42px;height:44px}
-  .ws.kb .ws-bar{position:fixed;left:0;right:0;bottom:var(--kb,0px);background:var(--pp)}
-  .ws.kb .ws-s{padding-bottom:60px}
-  .bub.btm{left:0;right:0;bottom:var(--kb,0px);translate:none;max-width:none;min-height:55px;padding:5px 8px max(5px,env(safe-area-inset-bottom));border-radius:0}
-  .ws .bub.btm .ib{min-width:40px;padding-inline:8px}
-  .ws-p{top:auto;left:0;right:0;bottom:0;width:auto;justify-self:stretch;height:min(76dvh,620px);padding:16px 16px max(14px,env(safe-area-inset-bottom));border-radius:22px 22px 0 0;transform:translateY(105%)}
-  .dict{bottom:70px}
-  .cd-f .btn{min-width:0;flex:1}
+
+  /* قائمة الدروس: شاشة لحالها، وزر الإضافة تحت قريب من الإبهام */
+  .ws-l{display:none;margin:0;padding:2px 14px 0}
+  .ws.pick .ws-l{display:grid}.ws.pick .ws-m,.ws.pick #w-undo{display:none}
+  .ws-l>header{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;padding:0 2px 8px;min-height:52px}
+  #w-rvw{display:inline-flex}#w-rvw[hidden]{display:none}
+  #w-add{position:absolute;inset:auto 14px calc(12px + var(--sab));min-height:56px;border-radius:17px;box-shadow:0 6px 18px rgba(4,16,12,.3);background:var(--on-mat);color:#12281f;font-size:17.5px;font-weight:700}
+  .ls-l{gap:9px;padding-bottom:calc(84px + var(--sab));overscroll-behavior:contain}
+  #w-add .xl{display:inline}
+  .ls{margin-inline-start:0;border-radius:15px}.ls-n{width:50px;border-radius:0 15px 15px 0;font-size:20px}.ls-b{min-height:74px}.ls-t b{font-size:17.5px}.ls-m{width:46px;height:52px;margin-inline-end:5px}
+  .ls[aria-current]{background:color-mix(in srgb,var(--mat) 78%,#03130e);color:var(--on-mat);box-shadow:none}.ls[aria-current] small{color:var(--on-mat-2)}
+
+  /* الورقة تاخذ الشاشة، والأدوات تحتها */
+  .ws-m{padding:6px 5px 0;border-radius:16px 16px 0 0}.ws-pp{position:relative;border-radius:11px 11px 0 0;grid-template-rows:minmax(0,1fr) auto}
+  .ws-s{order:-1;scroll-padding:10px 0 20px}
+  .doc{--fs:18.5px;padding:18px 26px 0 20px}.ttl-w{font-size:31px}
+  .meta{flex-wrap:nowrap;gap:0 14px;white-space:nowrap}.meta span{overflow:hidden;text-overflow:ellipsis}#w-st{flex:none;min-height:44px}#w-st span{overflow:visible}
+  .nx .nx-p{flex-basis:38%}
+
+  .ws-rb{display:flex;padding:4px 4px calc(4px + var(--sab));border-top:1px solid var(--phr)}
+  .ws-rb button{flex:1;display:grid;justify-items:center;align-content:center;gap:1px;min-height:54px;border-radius:12px;color:var(--ptx2);font-size:13.5px;line-height:1.45;font-weight:500}
+  .ws-rb button:active{background:var(--phv)}
+  .ws-rb [data-c=write]{color:var(--blue);font-weight:700}
+  .ws-rb .on{color:#fff;background:#d9352b}
+  .ws.empty .ws-rb,.ws.typing .ws-rb,.kb .ws-rb{display:none}
+
+  .ws-bar{display:none;gap:2px;padding:4px 6px;border-top:1px solid var(--phr);overscroll-behavior:contain;touch-action:pan-x}
+  .ws.typing .ws-bar{display:flex}
+  .ws-bar .sp{display:none}.ws .ib{min-width:44px;height:46px}
+  /* الأكثر استخدام وأنت تكتب بالجوال أول */
+  .ws-bar [data-v=ul],.ws-bar [data-v=todo]{order:1}.ws-bar [data-c=bold]{order:2}.ws-bar .nar{order:3}.ws-bar [data-c=ins]{order:4}.ws-bar [data-c=notes]{order:5}.ws-bar [data-c=aa]{order:6}.ws-bar [data-c=underline]{order:7}.ws-bar [data-v=ol]{order:8}.ws-bar [data-c=dict]{order:9}.ws-bar [data-c=rec]{order:10}.ws-bar [data-c=read]{order:11}.ws-bar [data-c=tr]{order:12}.ws-bar .tt{order:0}
+  .ws-bar .end{order:20;flex:none;width:50px;height:1px}
+  .ws.typing .kbd{position:absolute;z-index:3;left:0;bottom:0;display:inline-flex;width:62px;height:54px;padding:0 0 0 0;border-radius:0;color:var(--blue);background:linear-gradient(90deg,var(--pp) 74%,transparent)}
+
+  /* لوحة المفاتيح مفتوحة: الشريط العلوي ينحف، والباقي كله للكلام */
+  .kb .ws-top{padding-block:4px}.kb .ws-top .chip{min-height:40px}.kb .ws-bk .fd-b{display:none}
+  .kb .ws-m{padding-top:4px}.kb .doc{padding-top:10px}
+  .kb.low .ws-top{display:none}.kb .tail{height:120px}
+
+  .bub.btm{left:0;right:0;bottom:var(--vb);translate:none;max-width:none;min-height:62px;padding:6px 8px calc(6px + var(--sab));border-radius:0}
+  .ws .bub.btm .ib{min-width:44px;height:46px;padding-inline:8px}.bub.btm .hb{width:40px;height:46px}.bub.btm .hb::before{inset:9px 7px}
+  .ws-p{top:auto;left:0;right:0;bottom:0;width:auto;justify-self:stretch;height:min(84%,660px);padding:0 14px calc(12px + var(--sab));grid-template-rows:auto auto auto minmax(0,1fr) auto;gap:0 0;border-radius:24px 24px 0 0;transform:translateY(105%)}
+  .ws-p .grip::after{background:var(--ln2)}
+  /* الأقلام واقفة جنب بعض، فيبقى المكان للقائمة */
+  .pens{display:grid;grid-template-columns:repeat(5,1fr);margin:4px 0 12px;padding:0}
+  .pen{display:block;height:112px;padding:0;white-space:normal}
+  .pen-t{position:absolute;inset:8px 1px auto;font-size:14.5px;line-height:1.3;text-align:center}.pen-n{position:absolute;z-index:1;left:50%;bottom:5px;width:24px;min-width:0;margin-left:-12px;color:#16202a;font-weight:700;font-size:15px;line-height:22px;text-align:center}
+  .pen-i,.pen:hover .pen-i{left:50%;top:50px;margin-left:26px;transform-origin:0 0;transform:rotate(90deg)}
+  .pen[aria-pressed=true] .pen-i{transform:translateY(-9px) rotate(90deg)}
+  .pt button{min-height:46px;font-size:16px}.pw{padding-top:9px}.pw button{min-height:42px}
+  .pb{margin-bottom:10px;overscroll-behavior:contain}.ws-p>.btn{min-height:52px;font-size:17px}
+  .wr{grid-template-columns:minmax(0,1fr) 46px 44px}.wr .wa{min-height:44px}.wr .icb{width:44px;height:44px}.wm{min-height:38px;font-size:16.5px}.oc{min-height:48px;font-size:16.5px}
+  /* تكتب كلمة: الخانة والقائمة بس */
+  .kb .ws-p{height:100%;border-radius:0;grid-template-rows:auto minmax(0,1fr)}.kb .pens,.kb .pt,.kb .pw,.kb .ws-p>.btn{display:none}.kb .pb{margin-bottom:0;padding-top:6px}
+  .dict{bottom:calc(74px + var(--sab))}
+
+  /* بطاقة الترجمة من تحت */
+  .trc{inset:auto 0 var(--vb)!important;width:auto;max-height:calc(var(--vh) - 70px);padding:10px 18px calc(16px + var(--sab));border-radius:24px 24px 0 0;animation:up .24s var(--ez)}
+  .trc-a{font-size:24px}.trc-b .btn{min-height:50px;flex:1 1 auto;white-space:nowrap}
+
+  /* بطاقات المراجعة: الشاشة كلها، والأزرار تحت */
+  .sheet.cards{inset:0;width:100%;height:100%;max-height:none;margin:0;padding:max(8px,env(safe-area-inset-top)) 14px calc(16px + var(--sab));border-radius:0;animation:fade .2s}
+  .sheet.cards .grip{display:none}.sheet.cards .sh-b,.cds{height:100%}.cds{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+  .cd-w{display:grid;align-items:center;min-height:0}.cd{height:min(440px,100%)}.cd,.cd *{touch-action:pan-y}.cd-h{padding-bottom:8px}
+  .cd-f{padding-top:12px}.cd-f .btn{min-width:0;min-height:58px;flex:1;font-size:17.5px;border-radius:16px}
 }

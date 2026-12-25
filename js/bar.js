@@ -8,7 +8,7 @@
   const NOTE = { def: ['bulb', 'تعريف'], law: ['law', 'قانون'], ex: ['pencil', 'مثال'], warn: ['warn', 'تنبيه'] };
   const COLORS = [['', 'حبر', 'var(--ink)'], ['c-red', 'أحمر', 'var(--c-red)'], ['c-org', 'برتقالي', 'var(--c-org)'], ['c-grn', 'أخضر', 'var(--c-grn)'], ['c-blu', 'أزرق', 'var(--c-blu)'], ['c-pur', 'بنفسجي', 'var(--c-pur)']];
   const BLOCK = { p: 'نص عادي', h1: 'عنوان كبير', h2: 'عنوان فرعي', ul: 'نقاط', ol: 'ترقيم', todo: 'مهام', blockquote: 'اقتباس', pre: 'كود', td: 'جدول', th: 'جدول' };
-  let bar, bub, sel = null, sl = null, pic = null, down = false;
+  let bar, bub, rb, sel = null, sl = null, pic = null, down = false;
 
   const X = (M.bar = {
     NOTE,
@@ -28,14 +28,17 @@
         b('bold', '', 'bold', 'عريض (Ctrl B)'), b('underline', '', 'under', 'تحته خط (Ctrl U)'), b('aa', '', 'abc', 'اللون والحجم'), b('hlm', '', 'hl', 'حدّد المهم', '.nar'), lab('tr', 'translate', 'ترجم', 'ترجم المحدد أو الدرس كله'), gap(),
         b('list', 'ul', 'bullets', 'نقاط (- ومسافة)'), b('list', 'ol', 'numbers', 'ترقيم (1. ومسافة)'), b('list', 'todo', 'check', 'مهمة ([] ومسافة)'), b('notes', '', 'callout', 'تعريف، قانون، مثال، تنبيه'), lab('ins', 'insert', 'إضافة', 'إضافة: صورة، جدول، كود، قالب (/)', true), gap(),
         lab('rec', 'mic', 'تسجيل', 'سجّل المحاضرة، وكل سطر تكتبه ينربط بوقته'), b('dict', '', 'dictate', 'إملاء: تتكلم ويكتب'), b('read', '', 'speak', 'اقرأ لي'), h('span.tt', { hidden: true }, h('i.sp'), ...[['row', 'صف'], ['col', 'عمود'], ['delrow', 'حذف الصف']].map(([c, t]) => h('button.ib.tx', { type: 'button', data: { c, v: '' } }, (c === 'delrow' ? '' : '+ ') + t))));
+      /* الجوال: زر ينزّل لوحة المفاتيح، ثابت بطرف الشريط. وشريط القراءة بأزراره الخمسة */
+      const kd = h('button.ib.kbd', { type: 'button', data: { c: 'done' }, 'aria-label': 'خلصت كتابة، نزّل لوحة المفاتيح', html: M.ic('kbdown', 25) }); bar.append(h('i.end')); bar.after(kd);
+      rb = $('#w-rb'); rb.append(...[['write', 'pencil', 'اكتب'], ['tr', 'translate', 'ترجم'], ['read', 'speak', 'اسمع'], ['rec', 'mic', 'سجّل'], ['side', 'hl', 'المهم']].map(([c, ic, t]) => h('button', { type: 'button', data: { c } }, h('i', { html: M.ic(ic, 23) }), h('span', t)))); rb.addEventListener('click', act);
       const HL = M.MARKS; bub.append(...Object.entries(HL).map(([k, [t, c]]) => h('button.hb', { type: 'button', data: { c: 'hl', v: 'h-' + k }, title: t, 'aria-label': 'حدّده: ' + t, style: { '--c': c } })), gap(), b('bold', '', 'bold', 'عريض'), b('hid', 'hid', 'tape', 'غطِّها للمراجعة (Ctrl Shift K)'), gap(), lab('tr', 'translate', 'ترجم', 'ترجم المحدد'), b('word', '', 'plus', 'أضفها لكلماتي'), b('say', '', 'speak', 'انطقها'));
       $('.ib[data-c=word]', bub).append(h('span', 'كلماتي')); $('.ib[data-c=word]', bub).classList.add('tx');
 
-      for (const e of [bar, bub]) { for (const n of ['pointerdown', 'mousedown']) e.addEventListener(n, (x) => { if (!x.target.closest('input')) x.preventDefault(); }); e.addEventListener('click', act); }
+      for (const e of [bar, bub, kd]) { for (const n of ['pointerdown', 'mousedown']) e.addEventListener(n, (x) => { if (!x.target.closest('input')) x.preventDefault(); }); e.addEventListener('click', act); }
       M.on('sel', (s) => { if (!M.ws.book) return; sel = s; sync(); place(); }); M.on('ws-scroll', () => { place(); picPlace(); }); M.on('ws-closing', shut); M.on('lesson', shut);
       const doc = M.ws.doc; doc.addEventListener('pointerdown', () => { down = true; bub.hidden = true; }); for (const n of ['pointerup', 'pointercancel']) addEventListener(n, () => { if (!down) return; down = false; setTimeout(place, 10); });
-      M.on('voice', (on) => { const r = $('[data-c=rec]', bar); r.classList.toggle('on', on); $('span', r).textContent = on ? M.clock(0) : 'تسجيل'; $('i', r).innerHTML = M.ic(on ? 'stopf' : 'mic', 20); M.ws.el.classList.toggle('rec', on); }); M.on('voice-tick', ({ t }) => { $('[data-c=rec] span', bar).textContent = t; });
-      M.on('dictate', (on) => $('[data-c=dict]', bar).classList.toggle('on', on)); M.on('reading', (on) => { const r = $('[data-c=read]', bar); r.classList.toggle('on', on); r.innerHTML = M.ic(on ? 'stopf' : 'speak', 20); });
+      M.on('voice', (on) => { const r = $('[data-c=rec]', bar); r.classList.toggle('on', on); $('span', r).textContent = on ? M.clock(0) : 'تسجيل'; $('i', r).innerHTML = M.ic(on ? 'stopf' : 'mic', 20); const q = $('[data-c=rec]', rb); q.classList.toggle('on', on); $('span', q).textContent = on ? M.clock(0) : 'سجّل'; $('i', q).innerHTML = M.ic(on ? 'stopf' : 'mic', 23); M.ws.el.classList.toggle('rec', on); }); M.on('voice-tick', ({ t }) => { for (const x of [bar, rb]) $('[data-c=rec] span', x).textContent = t; });
+      M.on('dictate', (on) => $('[data-c=dict]', bar).classList.toggle('on', on)); M.on('reading', (on) => { const r = $('[data-c=read]', bar); r.classList.toggle('on', on); r.innerHTML = M.ic(on ? 'stopf' : 'speak', 20); const q = $('[data-c=read]', rb); q.classList.toggle('on', on); $('span', q).textContent = on ? 'وقّف' : 'اسمع'; $('i', q).innerHTML = M.ic(on ? 'stopf' : 'speak', 23); });
 
       M.on('doc-now', slash); doc.addEventListener('keydown', keys, true); doc.addEventListener('focusout', () => setTimeout(() => { if (sl && !sl.el.contains(document.activeElement)) slashOff(); }, 120));
       pics(doc);
@@ -51,7 +54,7 @@
   }
   /* الفقاعة فوق التحديد. باللمس تنزل مكان شريط التنسيق تحت، عشان ما تزاحم قائمة النظام */
   function place() {
-    const s = getSelection(), ed = M.ws.ed, touch = matchMedia('(hover:none)').matches, ok = ed && sel && (touch || !down) && !sl && !M.tr.open && !M.panel.pen && s.rangeCount && !s.isCollapsed && ed.contains(s.anchorNode) && s.toString().trim();
+    const s = getSelection(), ed = M.ws.ed, touch = M.screen.finger, ok = ed && sel && (touch || !down) && !sl && !M.tr.open && !M.panel.pen && s.rangeCount && !s.isCollapsed && ed.contains(s.anchorNode) && s.toString().trim();
     bub.classList.toggle('btm', touch); if (!ok) { bub.hidden = true; return; } if (touch) { bub.style.left = bub.style.top = ''; if (bub.hidden) { bub.hidden = false; bub.scrollLeft = 0; } return; }
     const L = [...s.getRangeAt(0).getClientRects()].filter((r) => r.width > 1), q = M.ws.scr.getBoundingClientRect(); if (!L.length) { bub.hidden = true; return; }
     bub.hidden = false; const b = bub.getBoundingClientRect(), a = L[0], z = L[L.length - 1], top = a.top - b.height - 9 > q.top + 4 ? a.top - b.height - 9 : z.bottom + 9, mid = Math.min(...L.slice(0, 1).map((r) => r.left)) + a.width / 2;
@@ -64,12 +67,14 @@
     const t = e.target.closest('[data-c]'); if (!t) return; const { c, v } = t.dataset, has = () => { const s = getSelection(), ed = M.ws.ed; return ed && !s.isCollapsed && ed.contains(s.anchorNode) ? s.toString().trim() : ''; };
     if (['bold', 'underline', 'strikeThrough', 'list', 'hid', 'row', 'col', 'delrow'].includes(c)) return E.run(c, v);
     if (c === 'hl') return E.run('hl', v);
+    if (c === 'done') return M.screen.hide(); if (c === 'side') return M.panel.open();
+    if (c === 'write') { const ed = M.ws.ed; if (!ed) return; if (document.activeElement === ed) ed.blur(); M.ws.write(); return M.caret.edge(ed, true), M.ws.view(true); }
     /* القائمة تاخذ المؤشر من النص، فنحفظ نوع السطر قبل ما تنفتح */
     if (c === 'kind') { const now = (sel && sel.block) || 'p'; return M.menu(t, ['p', 'h1', 'h2', 'blockquote', 'pre'].map((k) => ({ ic: { p: 'para', h1: 'h1', h2: 'h2', blockquote: 'quote', pre: 'code' }[k], label: BLOCK[k], on: now === k, fn: () => { if (k === now) return; if (k !== 'p') return E.run('block', k); E.run(/^(ul|ol|todo)$/.test(now) ? 'list' : 'block', now); } }))); }
     if (c === 'aa') { const s = sel || {}; return M.menu(t, [{ el: h('div.mn-c.pal', COLORS.map(([k, l, x]) => h('button', { type: 'button', title: l, 'aria-label': l, 'aria-pressed': String((s.pen || '') === k), style: { '--c': x }, onclick: () => { M.menuClose(); E.run('pen', k); } }))) }, { el: h('div.sg.st3', [['z1', 'صغير'], ['', 'عادي'], ['z3', 'كبير'], ['z4', 'ضخم']].map(([z, l]) => h('button', { type: 'button', 'aria-pressed': String((s.size || '') === z), onclick: () => { M.menuClose(); E.run('size', z); } }, l))) }, '-', { ic: 'strike', label: 'مشطوب', on: s.strikeThrough, fn: () => E.run('strikeThrough') }, { ic: 'center', label: 'توسيط السطر', on: s.center, fn: () => E.run('center') }, { ic: 'link', label: 'رابط', fn: link }]); }
     if (c === 'hlm') return M.menu(t, [...Object.entries(M.MARKS).map(([k, [l, x]]) => ({ dot: x, label: l, on: sel && sel.hl === 'h-' + k, fn: () => E.run('hl', 'h-' + k) })), '-', { ic: 'tape', label: 'غطِّها للمراجعة', on: sel && sel.hid, fn: () => E.run('hid', 'hid') }, { ic: 'plus', label: 'أضفها لكلماتي', fn: () => M.words.fromSel() }]);
     if (c === 'notes') return M.menu(t, Object.entries(NOTE).map(([k, [ic, l]]) => ({ ic, label: l, on: sel && sel.note === k, fn: () => E.run('note', k) })));
-    if (c === 'ins') return M.menu(t, [...X.list.filter((x) => ['image', 'mic', 'table', 'code', 'quote'].includes(x.ic)).map((x) => ({ ic: x.ic, label: x.t, key: x.key, fn: x.fn })), { ic: 'link', label: 'رابط', fn: link }, '-', ...Object.entries(M.TEMPLATES).filter(([k]) => k !== 'compare').map(([k, x]) => ({ ic: 'pagep', label: 'قالب: ' + x.name, fn: () => E.template(k) }))]);
+    if (c === 'ins') return M.menu(t, [...['image', 'table', 'mic', 'code', 'quote'].map((k) => X.list.find((x) => x.ic === k)).map((x) => ({ ic: x.ic, label: x.t, key: x.key, fn: x.fn })), { ic: 'link', label: 'رابط', fn: link }, '-', ...Object.entries(M.TEMPLATES).filter(([k]) => k !== 'compare').map(([k, x]) => ({ ic: 'pagep', label: 'قالب: ' + x.name, fn: () => E.template(k) }))]);
     if (c === 'rec') return M.voice.toggle(); if (c === 'dict') return M.dictate.toggle(t); if (c === 'say') return M.say(has());
     if (c === 'read') return M.reader.toggle(has()); if (c === 'word') return M.words.fromSel();
     if (c === 'tr') { const q = has(); if (!q) return M.tr.menu(t); M.tr.card(q); return place(); }

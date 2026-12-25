@@ -146,7 +146,7 @@
         if (k.on && T && T.mode === 'hand') {
           const s = k.s, v = s.length > 1 ? (s[s.length - 1][1] - s[0][1]) / Math.max(1, s[s.length - 1][0] - s[0][0]) : 0;
           finish(e.type !== 'pointercancel' && (k.far < 7 || (T.P[0] + v * 170) * T.sg < 0.12 * W));
-        } else if (!k.on && e.type === 'pointerup') M.stage.step(k.d);
+        } else if (!k.on && e.type === 'pointerup' && !(M.stage.single && k.far > 9)) M.stage.step(k.d);   // السحب بالجوال من gest.js
       };
       bk.addEventListener('pointerup', up); bk.addEventListener('pointercancel', up);
       bk.addEventListener('pointerleave', () => { if (T && T.mode === 'peel') finish(false, 170); });

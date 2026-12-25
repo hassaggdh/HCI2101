@@ -87,7 +87,7 @@
 .stage:not(.side){--il:14px;--ir:14px;--it:62px;--ib:134px}
 .stage:not(.side) .dock{right:50%;top:auto;bottom:max(4px,env(safe-area-inset-bottom));translate:50% 0;grid-auto-flow:column;align-items:end;justify-items:center;gap:0;height:66px;overflow:visible;clip-path:inset(-40px -20px 0)}
 /* لو كبّرت الصفحة تمر تحت الأدوات، فنحط لها أرضية */
-.stage.zoomed:not(.side)::after{content:"";position:absolute;z-index:10;inset:auto 0 0;height:calc(max(4px,env(safe-area-inset-bottom)) + 68px);background:var(--mat);box-shadow:0 -1px 0 var(--ln2),0 -10px 18px rgba(4,20,14,.2);pointer-events:none}
+.stage.zoomed:not(.side)::after,.stage.pinching:not(.side)::after{content:"";position:absolute;z-index:10;inset:auto 0 0;height:calc(max(4px,env(safe-area-inset-bottom)) + 68px);background:var(--mat);box-shadow:0 -1px 0 var(--ln2),0 -10px 18px rgba(4,20,14,.2);pointer-events:none}
 .stage.kb::after{display:none}
 .stage:not(.side) .tl{width:clamp(40px,11vw,62px);height:66px}
 .stage:not(.side) .tl-i{position:absolute;left:50%;bottom:4px;width:54px;height:50px;margin:0;translate:-50% 0;transform:none}
@@ -111,17 +111,21 @@
 .stage:not(.side) .st-nav{bottom:max(80px,calc(env(safe-area-inset-bottom) + 76px))}
 .stage:not(.side).fmt .st-nav{opacity:0;pointer-events:none;visibility:hidden}
 .stage.kb .dock,.stage.kb .st-nav{opacity:0;pointer-events:none}
-.stage.kb .insp{bottom:calc(var(--kb,0px) + 8px)!important}
+.stage.kb .insp{bottom:calc(var(--vf) - var(--vt) - var(--vh) + 8px)!important}.stage.kb .st-top{top:var(--vt)}
 .stage:not(.side) .st-nav .chip{min-height:40px}
 .stage:not(.side).reviewing{--ib:124px}
 .stage.single{--il:0px;--ir:0px}
 .stage:not(.side).reviewing .st-nav{opacity:1;pointer-events:auto;visibility:visible;bottom:max(14px,env(safe-area-inset-bottom))}.stage:not(.side) .rv{bottom:max(68px,calc(env(safe-area-inset-bottom) + 64px))}
+/* لوحة المفاتيح مفتوحة والدفتر مرفوع: الشريط العلوي له أرضية */
+.stage.kb .st-top,.stage.pinching .st-top{background:var(--mat);box-shadow:0 1px 0 var(--ln2),0 8px 16px rgba(4,20,14,.2)}
+.stage.kb .st-top{padding-block:5px}
 @media(max-width:759px){
-  .st-top{padding-inline:8px;gap:4px}.st-name{font-size:18px;margin-inline:4px auto}
-  #b-back .lb,.st-a .wide{display:none}#b-back{padding:0}.st-a{gap:3px}
-  .st-a .chip{min-width:42px;padding:0 9px}.st-a .chip.sq{padding:0}
+  .st-top{padding-inline:8px;gap:6px}.st-name{font-size:18px;margin-inline:4px auto}
+  #b-back .lb,.st-a .wide,#b-zoom,#b-time:not(.on){display:none}#b-back{padding:0}
+  .st-a .chip{min-width:44px;padding:0 9px}.st-a .chip.sq{padding:0}
+  /* التراجع يطلع وأنت ترسم أو تكتب، ومكانه اسم الكتاب وأنت تتصفح */
+  .stage:not(.fmt) #b-undo,.stage:not(.fmt) #b-redo,.stage.fmt .st-name{display:none}.stage.fmt .st-a{margin-inline-start:auto}
+  .stage .insp .ib{width:37px}.stage .insp .ib[data-c=pw],.stage .insp .ib[data-c=mw]{width:32px}.stage .insp .wd{width:20px}
   .rv{gap:8px;padding-inline:12px 6px}.rv-p{width:54px}.rv-h{display:none}.rv .btn{padding:4px 12px;font-size:15px}
 }
-/* الجوال: الأزرار تاخذ السطر كله، واسم الكتاب مكتوب بالدروس */
-@media(max-width:479px){.st-name{font-size:0}}
 @media(max-height:560px) and (min-width:760px){.stage:not(.side){--ib:120px}}

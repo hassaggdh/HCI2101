@@ -21,7 +21,11 @@
   --sh-1:0 1px 2px rgba(6,20,16,.18),0 6px 18px rgba(6,20,16,.16);
   --sh-2:0 2px 6px rgba(6,20,16,.2),0 22px 60px rgba(6,20,16,.34);
   --ez:cubic-bezier(.22,.8,.24,1); --spring:cubic-bezier(.3,1.5,.5,1);
+
+  /* الجزء الظاهر من الشاشة، يحسبه screen.js. وsab المسافة تحت لزر الجوال، وتختفي ولوحة المفاتيح مفتوحة */
+  --vt:0px; --vb:0px; --vh:100dvh; --vf:100dvh; --sab:env(safe-area-inset-bottom,0px);
 }
+.kb{--sab:0px}
 [data-mat=blue]{--mat:#2c5a94;--mat-hi:#33679f;--mat-lo:#234a7c;--ln:rgba(222,236,255,.11);--ln2:rgba(222,236,255,.24);--chip:rgba(6,22,48,.26);--chip-h:rgba(6,22,48,.42)}
 [data-mat=pink]{--mat:#b4557a;--mat-hi:#c06387;--mat-lo:#974265;--ln:rgba(255,236,244,.15);--ln2:rgba(255,236,244,.3);--chip:rgba(60,10,30,.26);--chip-h:rgba(60,10,30,.42)}
 [data-mat=grey]{--mat:#59616c;--mat-hi:#656e79;--mat-lo:#474e58;--ln:rgba(240,244,250,.11);--ln2:rgba(240,244,250,.24);--chip:rgba(12,16,22,.28);--chip-h:rgba(12,16,22,.46)}
@@ -41,6 +45,9 @@
 
 *,*::before,*::after{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;height:100%}
+/* داخل الكتاب ما فيه شي ورا ينزل */
+.locked,.locked body{height:100%;overflow:hidden;overscroll-behavior:none}
+.locked .desk,.locked .top{display:none!important}
 body{margin:0;min-height:100%;background-color:var(--mat);color:var(--tx);font:400 16px/1.6 var(--f-ui);-webkit-tap-highlight-color:transparent}
 h1,h2,h3,p,ul,ol,figure{margin:0;padding:0}
 button,input,textarea,select{font:inherit;color:inherit;letter-spacing:0}

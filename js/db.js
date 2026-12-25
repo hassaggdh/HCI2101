@@ -35,6 +35,9 @@
     });
   }
   const range = (p) => IDBKeyRange.bound(p, p + '\uffff');
+  /* التصفح الخاص بالآيفون ما يحفظ ملفات (Blob)، فلو رفضها نحفظ محتواها خام، ونرجّعها ملف وقت القراءة */
+  const full = (r) => (r && r.raw ? { ...r, blob: new Blob([r.raw], { type: r.rt }), raw: undefined } : r);
+  const file = (store, put, alt, r) => tx(store, 'readwrite', (s) => { put(s, r); }, alt).catch(async (e) => { if (!r.blob) throw e; const q = { ...r, blob: null, raw: await r.blob.arrayBuffer(), rt: r.blob.type }; return tx(store, 'readwrite', (s) => { put(s, q); }, alt); });
 
   M.db = {
     lost: false,
@@ -51,14 +54,14 @@
     },
     clear: (prefix) => tx('rows', 'readwrite', (s) => { s.delete(range(prefix)); }, (m) => { for (const k of [...m.keys()]) if (k.startsWith(prefix)) m.delete(k); }),
     media: {
-      get: (id) => tx('media', 'readonly', (s) => s.get(id), (m) => m.get(id)),
-      put: (r) => tx('media', 'readwrite', (s) => { s.put(r); }, (m) => { m.set(r.id, r); }),
+      get: (id) => tx('media', 'readonly', (s) => s.get(id), (m) => m.get(id)).then(full),
+      put: (r) => file('media', (s, x) => s.put(x), (m) => { m.set(r.id, r); }, r),
       del: (id) => tx('media', 'readwrite', (s) => { s.delete(id); }, (m) => { m.delete(id); }),
-      all: () => tx('media', 'readonly', (s) => s.getAll(), (m) => [...m.values()]),
+      all: () => tx('media', 'readonly', (s) => s.getAll(), (m) => [...m.values()]).then((L) => L.map(full)),
     },
     rec: {
-      add: (r) => tx('rec', 'readwrite', (s) => { s.add(r); }, (m) => { m.set(m.size + 1, r); }),
-      all: () => tx('rec', 'readonly', (s) => s.getAll(), (m) => [...m.values()]),
+      add: (r) => file('rec', (s, x) => s.add(x), (m) => { m.set(m.size + 1, r); }, r),
+      all: () => tx('rec', 'readonly', (s) => s.getAll(), (m) => [...m.values()]).then((L) => L.map(full)),
       clear: () => tx('rec', 'readwrite', (s) => { s.clear(); }, (m) => { m.clear(); }),
     },
   };
