@@ -300,6 +300,8 @@
   .ws-bar{display:none;gap:2px;padding:4px 6px;border-top:1px solid var(--phr);overscroll-behavior:contain;touch-action:pan-x}
   .ws.typing .ws-bar{display:flex}
   .ws-bar .sp{display:none}.ws .ib{min-width:44px;height:46px}
+  /* الستة الأهم يبانون كاملين جنب زر اللوحة حتى على 375 */
+  .ws-bar .ib{min-width:clamp(39px,11.2vw,46px);padding-inline:0}.ws-bar .ib.tx{padding-inline:9px}.ws-bar .ib.bt{min-width:90px;gap:3px;padding-inline:8px 3px}.ws-bar [data-c=ins] span,.ws-bar [data-c=ins] .dn{display:none}
   /* الأكثر استخدام وأنت تكتب بالجوال أول */
   .ws-bar [data-v=ul],.ws-bar [data-v=todo]{order:1}.ws-bar [data-c=bold]{order:2}.ws-bar .nar{order:3}.ws-bar [data-c=ins]{order:4}.ws-bar [data-c=notes]{order:5}.ws-bar [data-c=aa]{order:6}.ws-bar [data-c=underline]{order:7}.ws-bar [data-v=ol]{order:8}.ws-bar [data-c=dict]{order:9}.ws-bar [data-c=rec]{order:10}.ws-bar [data-c=read]{order:11}.ws-bar [data-c=tr]{order:12}.ws-bar .tt{order:0}
   .ws-bar .end{order:20;flex:none;width:50px;height:1px}
