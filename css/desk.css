@@ -99,7 +99,8 @@
 /* ---------- البداية: الدفتر كامل على اللوح، وجنبه ورقة الدخول ---------- */
 #welcome{--cover:#23262b;position:fixed;inset:var(--vt) 0 var(--vb);z-index:40;overflow:hidden auto;overscroll-behavior:contain}
 #welcome.bye{pointer-events:none}
-.wl-c{position:relative;display:grid;grid-template-columns:minmax(0,410px) minmax(0,1fr);align-items:center;gap:clamp(22px,5vw,76px);width:min(1160px,100%);min-height:100%;margin-inline:auto;padding:22px 34px}
+/* clip: ظل الدفتر وحركة الورقة ما يطلّعون شريط نزول فاضي */
+.wl-c{position:relative;overflow:hidden;overflow:clip;display:grid;grid-template-columns:minmax(0,410px) minmax(0,1fr);align-items:center;gap:clamp(22px,5vw,76px);width:min(1160px,100%);min-height:100%;margin-inline:auto;padding:22px 34px}
 .wl-v{position:sticky;top:22px;grid-area:1/2;align-self:start;height:min(860px,calc(var(--vh) - 44px));pointer-events:none}
 .wl-o{position:absolute;left:50%;top:50%;width:529px;height:754px;margin:-384px 0 0 -254px;transform:scale(var(--wk,.6)) translate(calc(var(--mx,0)*-12px),calc(var(--my2,0)*-12px)) rotate(-6.5deg);transition:transform .25s ease-out}
 .wl-b{position:absolute;inset:0;isolation:isolate}

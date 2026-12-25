@@ -387,6 +387,12 @@
       if (i >= 0 && S.spreadOf(i) !== S.spread) S.goPage(i);
     });
   };
+  /* التحديد يخص كلامه: السطر الجديد يبدأ بدون تحديد ولا غطاء، حتى لو آخر السطر اللي قبله محدد */
+  const plain = (l) => {
+    if (l.textContent.replace(/[\u200b\ufeff]/g, '')) return; const L = $$('mark,.hid', l); if (!L.length) return;
+    for (const m of L) { m.classList.remove('hid'); if (m.tagName === 'MARK' || !m.className) unwrap(m); } if (!l.firstChild) l.append(h('br'));
+    let n = l; while (n.firstElementChild && n.firstElementChild.tagName !== 'BR') n = n.firstElementChild; const r = document.createRange(); r.setStart(n, 0); r.collapse(true); sel().removeAllRanges(); sel().addRange(r);
+  };
   const bind = (E.bind = (root) => {
     const mine = (e) => (e.target.closest && e.target.closest('.nt,.vo-d') ? null : edOf(e.target));
     const page = (el) => M.S.pages[el.dataset.pid] || null;
@@ -409,7 +415,7 @@
       const ed = mine(e); if (!ed || own$) return; const el = (cur = pageOf(ed));
       if (e.inputType === 'insertParagraph') {
         const l = lineOf(sel().focusNode, ed);
-        if (l) { l.classList.remove('done'); delete l.dataset.t; if (/^H[12]$/.test(l.tagName) && !l.textContent.trim()) toPara(l); else if (l.tagName === 'BLOCKQUOTE' && !l.textContent.trim() && l.previousElementSibling && l.previousElementSibling.tagName === 'BLOCKQUOTE' && !l.previousElementSibling.textContent.trim()) { l.previousElementSibling.remove(); toPara(l); } }
+        if (l) { l.classList.remove('done'); delete l.dataset.t; plain(l); if (/^H[12]$/.test(l.tagName) && !l.textContent.trim()) toPara(l); else if (l.tagName === 'BLOCKQUOTE' && !l.textContent.trim() && l.previousElementSibling && l.previousElementSibling.tagName === 'BLOCKQUOTE' && !l.previousElementSibling.textContent.trim()) { l.previousElementSibling.remove(); toPara(l); } }
       }
       if (!composing) tidy(ed);
       if (e.inputType === 'insertText' && /\s/.test(e.data || '')) auto(ed);

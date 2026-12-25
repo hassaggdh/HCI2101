@@ -13,7 +13,7 @@
   const BASE = 'https://www.gstatic.com/firebasejs/12.12.1/';
   const CFG = { apiKey: 'AIzaSyBHGxP7CzjpXh2cHrFin0EKSG42KVR4qpw', authDomain: 'my-notes-app-b21a8.firebaseapp.com', projectId: 'my-notes-app-b21a8', storageBucket: 'my-notes-app-b21a8.firebasestorage.app', messagingSenderId: '783787952283', appId: '1:783787952283:web:9542387d58ce488bd25e3e' };
   const LIMIT = 1_000_000, PART = 900_000, SOUND = 15_000_000, OLD = 'pro_arabic_notes_v1';
-  let A, F, auth, db, off = null, chain = Promise.resolve(), offOld = null, oldFirst = null, ready = false, busy = false, again = false, n = 0, blocked = false, inlineKeys = [], inline = {}, newName = '', upBusy = false, oldState = null, oldMedia = null;
+  let A, F, auth, db, off = null, chain = Promise.resolve(), offOld = null, oldFirst = null, ready = false, busy = false, again = false, n = 0, blocked = false, inlineKeys = [], inline = {}, newName = '', upBusy = false, oldState = null, oldMedia = null, brought = [];
   const dev = M.pref.get('dev', null) || (() => { const d = M.uid(); M.pref.set('dev', d); return d; })();
   const ref = () => F.doc(db, 'notebooks', C.user.uid), mref = (id) => F.doc(db, 'notebooks', C.user.uid, 'media', id);
 
@@ -45,13 +45,13 @@
       /* اللي كتبته بدون حساب يدخل حسابك (الأمثلة لا) */
       await M.store.flush(); const g = M.S.space === 'guest' ? { b: Object.values(M.S.books).filter((b) => !b.demo), s: Object.values(M.S.shelves), p: { ...M.S.pages } } : null;
       await M.store.load(u.uid);
-      if (g && g.b.length) { for (const s of g.s) if (g.b.some((b) => b.shelf === s.id)) { M.S.shelves[s.id] = s; M.store.shelf(s); } for (const b of g.b) { for (const id of [...b.pages, ...binned(b)]) { M.S.pages[id] = g.p[id]; M.store.page(g.p[id], false); } M.S.books[b.id] = b; M.store.book(b); } await M.store.flush(); await M.db.clear('guest|'); }
+      if (g && g.b.length) { for (const s of g.s) if (g.b.some((b) => b.shelf === s.id)) { M.S.shelves[s.id] = s; M.store.shelf(s); brought.push(s.id); } for (const b of g.b) { for (const id of [...b.pages, ...binned(b)]) { M.S.pages[id] = g.p[id]; M.store.page(g.p[id], false); } M.S.books[b.id] = b; M.store.book(b); } await M.store.flush(); await M.db.clear('guest|'); }
     }
     M.pref.set('uid', u.uid); M.pref.set('guest', null); C.waiting = !Object.keys(M.S.books).length; C.set('load'); M.emit('user', C.user); listen();
     setTimeout(() => { if (C.waiting && !ready) { C.waiting = false; M.emit('remote', []); } }, 9000);
   }
   async function leave() {
-    const had = C.user || M.S.space !== 'guest'; if (off) off(); if (offOld) offOld(); off = offOld = null; C.user = null; ready = false; C.waiting = false; M.pref.set('uid', null); inline = {}; inlineKeys = []; oldState = oldMedia = null; blocked = false;
+    const had = C.user || M.S.space !== 'guest'; if (off) off(); if (offOld) offOld(); off = offOld = null; C.user = null; ready = false; C.waiting = false; M.pref.set('uid', null); inline = {}; inlineKeys = []; oldState = oldMedia = null; blocked = false; brought = [];
     if (had) { await M.app.desk(); await M.store.load('guest'); }
     C.set('guest'); M.emit('user', null);
   }
@@ -75,10 +75,16 @@
     if (v && v.dev === dev && v.n === n && ready) { if (!busy && !again) C.set('ok'); return; }
     inline = d.m || {}; inlineKeys = Object.keys(inline);
     if (v) hit = merge(await unpack(v)); else hit.more = Object.values(M.S.books).length > 0;
-    if (!ready) await oldFirst; if (await legacy()) hit.more = true;
+    if (!ready) await oldFirst; if (await legacy()) hit.more = true; if (brought.length && sameShelf()) hit.more = true;
     const first = !ready; ready = true; C.waiting = false;
     if (first || hit.ids.length) M.emit('remote', hit.ids);
     if (hit.more) push(); else { C.set('ok'); if (first) media(); }
+  }
+
+  /* مجلد دخل من «بدون حساب» وبحسابك مجلد بنفس الاسم: كتبه تروح للي عندك، فما يتكرر */
+  function sameShelf() {
+    let k = 0; for (const id of brought) { const s = M.S.shelves[id], o = s && M.store.shelves().find((x) => x.id !== id && !brought.includes(x.id) && x.title.trim() === s.title.trim()); if (!o) continue; for (const b of Object.values(M.S.books)) if (b.shelf === id) { b.shelf = o.id; M.store.book(b); } M.store.dropShelf(s); k++; }
+    brought = []; return k;
   }
 
   /* مذكرات النسخة القديمة: من السحابة أو من هذا المتصفح، الأحدث منهما */
