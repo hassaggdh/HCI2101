@@ -55,7 +55,7 @@
         /* الجوال: البطاقة من تحت، ونرفع الدرس لو غطّت على الكلام */
         if (M.screen.phone()) { if (seen || M.stage.book || !M.ws.scr) return; seen = true; const d = at.bottom + 14 - (M.screen.low - Math.max(250, el.offsetHeight)); if (d > 0) M.ws.scr.scrollTop += d; return; }
         const r = el.getBoundingClientRect(), y = at.bottom + 10 + r.height < innerHeight - 8 ? at.bottom + 10 : Math.max(8, at.top - r.height - 10); el.style.left = clamp((at.left + at.right) / 2 - r.width / 2, 8, innerWidth - r.width - 8) + 'px'; el.style.top = y + 'px'; };
-      const off = (e) => { if (!el.contains(e.target)) R.close(); }, key = (e) => { if (e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); R.close(); } }; addEventListener('pointerdown', off, true); addEventListener('keydown', key, true); el.off = () => { removeEventListener('pointerdown', off, true); removeEventListener('keydown', key, true); };
+      const off = (e) => { if (!el.contains(e.target)) { R.shut = performance.now(); R.close(); } }, key = (e) => { if (e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); R.close(); } }; addEventListener('pointerdown', off, true); addEventListener('keydown', key, true); el.off = () => { removeEventListener('pointerdown', off, true); removeEventListener('keydown', key, true); };
       const btn = (ic, t, fn) => h('button.btn', { type: 'button', onclick: fn }, h('i', { html: M.ic(ic, 18) }), t);
       const fill = (r) => {
         a.textContent = r.t; m.replaceChildren(...(few ? r.alts || [] : []).filter(([, w]) => w.length > 1 || w[0] !== r.t).map(([p, w]) => h('p', p ? h('small', p) : null, h('span', { dir: 'auto' }, w.join('، ')))));

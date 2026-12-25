@@ -151,7 +151,7 @@
       let tap = null; const far = (t) => Math.hypot(t.clientX - tap.x, t.clientY - tap.y) > 10;
       doc.addEventListener('touchstart', (e) => { const t = e.touches[0]; tap = e.touches.length === 1 ? { x: t.clientX, y: t.clientY, at: performance.now(), some: !getSelection().isCollapsed } : null; }, { passive: true });
       doc.addEventListener('touchmove', (e) => { if (tap && far(e.touches[0])) tap = null; }, { passive: true });
-      doc.addEventListener('touchend', (e) => { const k = tap; tap = null; if (!k || pen || k.some || e.defaultPrevented || performance.now() - k.at > 420 || !e.target.closest('.ed') || e.target.closest('figure,.vo,a')) return; if (M.words.tap({ clientX: k.x, clientY: k.y })) return e.preventDefault(); W.write(); });
+      doc.addEventListener('touchend', (e) => { const k = tap; tap = null; if (k && performance.now() - (M.tr.shut || 0) < 600) return e.preventDefault(); if (!k || pen || k.some || e.defaultPrevented || performance.now() - k.at > 420 || !e.target.closest('.ed') || e.target.closest('figure,.vo,a')) return; if (M.words.tap({ clientX: k.x, clientY: k.y })) return e.preventDefault(); W.write(); });
       /* دخل المؤشر أو طلع: شريط التنسيق يطلع مع الكتابة بس */
       const mode = () => { const on = document.activeElement === ed; if (!on && pen) W.write(false); else el.classList.toggle('typing', on && (pen || !M.screen.finger)); };
       doc.addEventListener('focusin', mode); doc.addEventListener('focusout', () => setTimeout(mode, 90)); ed.addEventListener('input', () => { if (!pen && M.screen.finger && !M.editor.busy && !M.dictate.on) W.write(); }); M.on('hand', () => { if (document.activeElement !== ed) W.write(false); });

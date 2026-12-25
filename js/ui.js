@@ -48,7 +48,7 @@
   M.menu = (at, items, { x, y, cls, title } = {}) => {
     const again = open && open.at === at; M.menuClose(); if (again && at) return null;
     const m = h('div.menu' + (cls ? '.' + cls : ''), { role: 'menu' }), low = M.screen.phone(), back = low ? h('div.mn-bg') : null;
-    m.addEventListener('mousedown', calm); if (low) { const g = grip(); m.append(g); M.pull(m, g, M.menuClose); if (title) m.append(h('p.mn-t', { dir: 'auto' }, title)); back.addEventListener('mousedown', calm); back.addEventListener('touchmove', (e) => e.preventDefault(), { passive: false }); }
+    m.addEventListener('mousedown', calm); if (low) { const g = grip(); m.append(g); M.pull(m, g, M.menuClose); if (title) m.append(h('p.mn-t', { dir: 'auto' }, title)); /* تنقفل بعد ما تكمل اللمسة، عشان ما توصل للي تحتها */ back.addEventListener('mousedown', calm); back.addEventListener('click', () => M.menuClose()); back.addEventListener('touchmove', (e) => e.preventDefault(), { passive: false }); }
     for (const it of items) {
       if (!it) continue; if (it === '-') { m.append(h('hr')); continue; } if (it.el) { m.append(it.el); continue; }
       m.append(h('button' + (it.danger ? '.danger' : ''), { type: 'button', role: 'menuitem', 'aria-current': it.on ? 'true' : null, onclick: () => { M.menuClose(); it.fn(); } }, it.dot ? h('i.dot', { style: { background: it.dot } }) : it.ic ? h('i', { html: M.ic(it.ic, 20) }) : null, h('span', it.label), it.key ? h('kbd', it.key) : null));
@@ -64,7 +64,7 @@
     m.addEventListener('keydown', (e) => { if (e.target.matches('input,textarea')) return; const L = $$('button', m), i = L.indexOf(document.activeElement); if (e.key === 'ArrowDown') { e.preventDefault(); L[(i + 1) % L.length].focus(); } if (e.key === 'ArrowUp') { e.preventDefault(); L[(i - 1 + L.length) % L.length].focus(); } });
     return m;
   };
-  addEventListener('pointerdown', (e) => { if (open && !open.el.contains(e.target) && !(open.at && open.at.contains(e.target))) M.menuClose(); }, true);
+  addEventListener('pointerdown', (e) => { if (open && e.target !== open.back && !open.el.contains(e.target) && !(open.at && open.at.contains(e.target))) M.menuClose(); }, true);
   addEventListener('keydown', (e) => { if (open && e.key === 'Escape') { e.stopPropagation(); const { at, was } = open; M.menuClose(); const a = was && was.isConnected && was !== document.body ? was : at; if (a) a.focus({ preventScroll: true }); } }, true);
   /* لوحة المفاتيح تقصّر الشاشة، وهذا ما يقفل القائمة. اللي يقفلها تغيّر العرض */
   let wide = innerWidth; addEventListener('resize', () => { if (innerWidth !== wide || !M.screen.finger) M.menuClose(); wide = innerWidth; });
