@@ -5,7 +5,9 @@
       "firebase.json",
       "firestore.rules",
       "README.md",
-      "**/.*"
+      "**/.*",
+      "**/.*/**",
+      ".git/**"
     ],
     "headers": [
       {
